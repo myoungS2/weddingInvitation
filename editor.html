@@ -7,7 +7,7 @@
 <title>청첩장 편집기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&family=Jua&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&family=Anton&family=Bodoni+Moda:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&family=Jua&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/render.css">
 <style>
@@ -52,6 +52,7 @@ input,select,textarea{font:inherit;color:inherit;}
 .blkbar button{border:none;background:none;padding:3px 6px;border-radius:5px;color:var(--mute);font-size:12px;}
 .blkbar button:hover{background:var(--ui-soft);color:var(--ink);}
 .blkwrap .blk{font-family:var(--base-font);background-color:var(--bg);outline:1px solid var(--line);}
+.blkwrap .blk.dark{background-color:var(--theme0);}
 .blkwrap.sel .blk{outline:1.5px solid var(--ui);}
 .blkresize{height:10px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;}
 .blkresize::after{content:'';width:44px;height:4px;border-radius:2px;background:var(--line2);}
@@ -141,7 +142,7 @@ input,select,textarea{font:inherit;color:inherit;}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .preset{border:2px solid var(--line);border-radius:12px;padding:6px 6px 8px;background:#fff;text-align:center;min-width:0;}
 .preset.on{border-color:var(--ui);}
-.preset .pv{height:240px;width:129px;margin:0 auto;overflow:hidden;border-radius:7px;pointer-events:none;}
+.preset .pv{height:206px;width:129px;margin:0 auto;overflow:hidden;border-radius:7px;pointer-events:none;}
 .preset .pv .inv-page{zoom:.33;margin:0;}
 .preset span{display:block;margin-top:7px;font-weight:500;}
 @media (max-width:560px){.presets{grid-template-columns:1fr 1fr;}}

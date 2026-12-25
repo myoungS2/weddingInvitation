@@ -17,13 +17,17 @@
     ['Nanum Pen Script', '나눔 손글씨 펜'],
     ['Gaegu', '개구'],
     ['Jua', '주아'],
+    ['Pinyon Script', 'Pinyon Script (영문 필기)'],
     ['Great Vibes', 'Great Vibes (영문 필기)'],
+    ['Bodoni Moda', 'Bodoni (영문 제목)'],
+    ['Anton', 'Anton (영문 굵은 제목)'],
     ['Cormorant Garamond', 'Cormorant (영문)'],
     ['Playfair Display', 'Playfair (영문)'],
   ];
   const fontCss = (f) => (f ? `'${f}',var(--base-font)` : '');
   const pad = (n) => String(n).padStart(2, '0');
-  const col = (c, fb) => (!c ? fb : c === 'theme' ? 'var(--theme)' : c);
+  const COLOR_TOKENS = { theme: 'var(--theme)', main: 'var(--theme0)', paper: 'var(--bg0)' };
+  const col = (c, fb) => (!c ? fb : COLOR_TOKENS[c] || c);
 
   /* ---------- 예식 정보 → 문구 ---------- */
   function dateParts(info) {
@@ -171,6 +175,37 @@
       '<g fill="none" stroke="currentColor" stroke-width="5"><circle cx="45" cy="50" r="28"/><circle cx="75" cy="50" r="28"/></g>' +
       '<g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" stroke-linecap="round"><path d="M24 36a26 26 0 0 1 16-13"/><path d="M82 23a26 26 0 0 1 16 13"/></g>' +
       '<path fill="currentColor" d="M45 4l8 9-8 9-8-9z"/><path fill="#fff" fill-opacity=".4" d="M45 4l8 9h-16z"/>' },
+    heartseal: { name: '하트 왁스 씰', vb: '0 0 200 190', body: (u) => {
+      // 흐리게 만든 윤곽을 높이 지도로 삼아 빛을 비춰, 눌러 찍은 밀랍처럼 양각을 냅니다
+      const emboss = (id, depth) => `<filter id="${id}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">` +
+        `<feGaussianBlur in="SourceAlpha" stdDeviation="${depth}" result="b"/>` +
+        `<feDiffuseLighting in="b" surfaceScale="${depth * 2.2}" diffuseConstant="1.3" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting>` +
+        '<feComposite in="SourceGraphic" in2="d" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/>' +
+        `<feSpecularLighting in="b" surfaceScale="${depth * 2.2}" specularConstant=".55" specularExponent="26" lighting-color="#fff" result="sp"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting>` +
+        '<feComposite in="sp" in2="lit" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="sum"/><feComposite in="sum" in2="SourceAlpha" operator="in"/></filter>';
+      const outer = 'M100 180C40 138 8 100 8 62A46 46 0 0 1 100 44A46 46 0 0 1 192 62C192 100 160 138 100 180z';
+      const plate = 'M100 158C52 124 28 94 28 66A31 31 0 0 1 100 56A31 31 0 0 1 172 66C172 94 148 124 100 158z';
+      const leaf = (x, y, r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0C-6-6-6-16 0-23 6-16 6-6 0 0z"/>`;
+      const sprig = '<path d="M100 138C98 112 102 90 100 66" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/>' +
+        leaf(100, 66, 0) + leaf(99, 84, -52) + leaf(101, 84, 52) + leaf(99, 102, -58) + leaf(101, 102, 58) + leaf(99, 120, -62) + leaf(101, 120, 62) +
+        '<path d="M86 136c-10 2-16-6-10-12M114 136c10 2 16-6 10-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>';
+      return `<defs>${emboss(u + 'a', 4)}${emboss(u + 'b', 1.6)}</defs>` +
+        `<path d="${outer}" fill="currentColor" filter="url(#${u}a)"/>` +
+        `<path d="${plate}" fill="#000" fill-opacity=".1"/><path d="${plate}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2.5"/><path d="${plate}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1" transform="translate(1 1.5)"/>` +
+        `<g fill="currentColor" filter="url(#${u}b)">${sprig}</g>`;
+    } },
+    locket: { name: '하트 로켓 액자', vb: '0 0 200 214', body: (u) => {
+      const d = 'M100 206C38 162 6 122 6 82A48 48 0 0 1 100 62A48 48 0 0 1 194 82C194 122 162 162 100 206z M100 184C50 147 24 114 24 84A31 31 0 0 1 100 74A31 31 0 0 1 176 84C176 114 150 147 100 184z';
+      return `<defs><linearGradient id="${u}" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="180" y2="200"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".55" stop-color="#000" stop-opacity=".22"/><stop offset=".75" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>` +
+        '<g fill="none" stroke="currentColor" stroke-width="5"><circle cx="100" cy="16" r="11"/></g><circle cx="100" cy="16" r="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>' +
+        `<path d="M92 26h16v14H92z" fill="currentColor"/><path fill-rule="evenodd" d="${d}" fill="currentColor"/><path fill-rule="evenodd" d="${d}" fill="url(#${u})"/>` +
+        '<path d="M100 195C44 154 15 118 15 83A39.5 39.5 0 0 1 100 68A39.5 39.5 0 0 1 185 83C185 118 156 154 100 195z" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>';
+    } },
+    linebow: { name: '선 리본', vb: '0 0 200 160', body: () => {
+      const half = (t) => `<g ${t}><path d="M100 62C74 22 26 18 22 50 19 78 66 78 100 66" ${NS}/><path d="M96 60C76 44 50 40 34 50" ${NS}/>` +
+        `<path d="M95 72C86 96 70 110 58 126 50 137 40 142 30 150" ${NS}/><path d="M98 74C94 96 84 108 80 124 78 134 72 142 66 152" ${NS}/></g>`;
+      return `<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${half('')}${half('transform="translate(200 0) scale(-1 1)"')}<ellipse cx="100" cy="66" rx="8" ry="10" ${NS}/></g>`;
+    } },
     heart: { name: '하트', vb: '0 0 100 92', body: () =>
       '<path fill="currentColor" d="M50 90C12 60 2 40 2 26a24 24 0 0 1 48-4 24 24 0 0 1 48 4c0 14-10 34-48 64z"/>' +
       '<path d="M14 26a13 13 0 0 1 13-13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>' },
@@ -201,7 +236,7 @@
       default: return '';
     }
   }
-  const PATTERNS = [['', '없음'], ['stripe', '굵은 줄무늬'], ['pinstripe', '가는 줄무늬'], ['dot', '물방울'], ['check', '체크'], ['grid', '모눈'], ['wash', '수채 물들임']];
+  const PATTERNS = [['', '없음'], ['stripe', '굵은 줄무늬'], ['pinstripe', '가는 줄무늬'], ['dot', '물방울'], ['check', '체크'], ['grid', '모눈'], ['wash', '수채 물들임'], ['lace', '레이스']];
 
   // 종이·천의 결: 노이즈 필터로 그린 작은 타일을 배경 위에 곱해 얹습니다 (이미지 파일 없이 만들어 저작권 걱정이 없습니다)
   const grain = (id, freq, oct, rgb, gain, off) =>
@@ -213,6 +248,41 @@
     linen: tile(grain('a', '0.015 0.9', 2, [0.32, 0.27, 0.21], 0.5, -0.19) + grain('b', '0.9 0.015', 2, [0.32, 0.27, 0.21], 0.5, -0.19)),
     velvet: tile(grain('a', '1.1 0.16', 2, [0.12, 0, 0], 0.55, -0.16)),
   };
+  const svgTile = (w, hh, inner) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}">${inner}</svg>`)}")`;
+  // 레이스: 그물망 위에 꽃과 덩굴. 색은 블록의 무늬 색을 그대로 쓰도록 마스크로 씁니다.
+  const LACE_TILE = (() => {
+    const petal = 'M0-5C-10-12-10-25 0-30 10-25 10-12 0-5z M0-11C-4.5-15-4.5-21 0-24 4.5-21 4.5-15 0-11z';
+    const flower = (x, y, sc, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc})" fill-rule="evenodd">` + times(5, (i) => `<path transform="rotate(${i * 72})" d="${petal}"/>`) + '<circle r="4.2"/></g>';
+    const leaf = (x, y, r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 0C-5-5-5-13 0-18 5-13 5-5 0 0z"/>`;
+    return svgTile(160, 160,
+      '<defs><pattern id="n" width="6.5" height="6.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H6.5M0 0V6.5" stroke="#000" stroke-width=".8"/></pattern></defs>' +
+      '<rect width="160" height="160" fill="url(#n)" opacity=".5"/>' +
+      '<g fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round"><path d="M40 40C70 18 92 62 120 40S152 92 120 120"/><path d="M40 40C18 70 62 92 40 120S92 152 120 120"/>' +
+      '<path d="M120 120C138 150 150 140 160 160M0 0C10 20 22 10 40 40M120 40C140 30 150 14 160 0M0 160C14 150 30 140 40 120"/>' +
+      '<path d="M78 78c-10-2-14 8-6 12 6 2 10-6 4-8" stroke-width="1.8"/></g>' +
+      flower(40, 40, 1, 0) + flower(120, 120, 1, 36) + flower(120, 40, 0.58, 18) + flower(40, 120, 0.58, 54) +
+      leaf(70, 28, 70) + leaf(92, 52, 250) + leaf(28, 70, 200) + leaf(52, 92, 20) + leaf(138, 70, 130) + leaf(70, 138, 320) + leaf(146, 100, 300) + leaf(100, 146, 150));
+  })();
+  // 블록 아래 가장자리: 다음 블록과 만나는 선을 물결·가리비·톱니로
+  const EDGE_TILE = {
+    scallop: [26, 13, svgTile(26, 13, '<circle cx="13" cy="0" r="13"/>')],
+    wave: [78, 12, svgTile(78, 12, '<path d="M0 0H78V6Q58.5 18 39 6T0 6z"/>')],
+    zigzag: [26, 12, svgTile(26, 12, '<path d="M0 0H26L13 12z"/>')],
+  };
+  const EDGES = [['', '없음'], ['scallop', '가리비'], ['wave', '물결'], ['zigzag', '톱니']];
+  // 크기에 맞춰 그리는 모양 (찌그러지지 않게 너비·높이로 직접 계산)
+  function heartPath(w, hh) {
+    const x = (v) => f1((v / 100) * w), y = (v) => f1((v / 92) * hh);
+    return `M${x(50)} ${y(90)}C${x(12)} ${y(60)} ${x(2)} ${y(40)} ${x(2)} ${y(26)}C${x(2)} ${y(-6)} ${x(46)} ${y(-6)} ${x(50)} ${y(22)}C${x(54)} ${y(-6)} ${x(98)} ${y(-6)} ${x(98)} ${y(26)}C${x(98)} ${y(40)} ${x(88)} ${y(60)} ${x(50)} ${y(90)}z`;
+  }
+  function scallopCard(w, hh) {
+    const r = 9, nx = Math.max(3, Math.round((w - 2 * r) / 19)), ny = Math.max(3, Math.round((hh - 2 * r) / 19));
+    let c = '';
+    for (let i = 0; i <= nx; i++) { const x = r + ((w - 2 * r) * i) / nx; c += circ(x, r, r) + circ(x, hh - r, r); }
+    for (let i = 1; i < ny; i++) { const y = r + ((hh - 2 * r) * i) / ny; c += circ(r, y, r) + circ(w - r, y, r); }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hh}" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><g fill="currentColor">${c}<rect x="${r}" y="${r}" width="${w - 2 * r}" height="${hh - 2 * r}"/></g>` +
+      `<rect x="${r + 7}" y="${r + 7}" width="${Math.max(0, w - 2 * r - 14)}" height="${Math.max(0, hh - 2 * r - 14)}" fill="none" stroke="#000" stroke-opacity=".16" stroke-dasharray="1.5 3.5"/></svg>`;
+  }
   const TEXTURES = [['', '없음'], ['paper', '종이'], ['linen', '리넨'], ['velvet', '벨벳 결']];
 
   /* ---------- 토스트 · 시트 ---------- */
@@ -502,6 +572,7 @@
       const r = (e.radius || 0) + 'px';
       if (e.mask === 'arch') s.borderRadius = `${e.w / 2}px ${e.w / 2}px ${r} ${r}`; // 위쪽이 둥근 아치
       else if (e.mask === 'oval') s.borderRadius = '50%';
+      else if (e.mask === 'heart') s.clipPath = `path('${heartPath(e.w, e.h)}')`;
       else if (e.radius) s.borderRadius = r;
       if (e.border) s.border = `${e.border}px solid ${col(e.borderColor, '#fff')}`;
       if (e.shadow) s.boxShadow = '0 6px 18px rgba(0,0,0,.22)';
@@ -509,7 +580,15 @@
         const img = document.createElement('img');
         img.src = e.src; img.alt = ''; img.loading = 'lazy'; img.draggable = false;
         if (e.posX != null || e.posY != null) img.style.objectPosition = `${e.posX == null ? 50 : e.posX}% ${e.posY == null ? 50 : e.posY}%`;
+        if (e.fx === 'mono') img.style.filter = 'grayscale(1) contrast(1.08)';
+        else if (e.fx === 'film') img.style.filter = 'sepia(.28) saturate(.82) contrast(.94) brightness(1.04)';
+        else if (e.fx === 'duo' || e.fx === 'halftone') { // 어두운 곳은 테마색, 밝은 곳은 종이색으로 찍은 듯한 2도 인쇄
+          s.background = 'var(--theme0)';
+          img.style.filter = 'grayscale(1) contrast(1.15)';
+          img.style.mixBlendMode = 'screen';
+        }
         n.appendChild(img);
+        if (e.fx === 'halftone') { const dots = document.createElement('div'); dots.className = 'fx-dots'; n.appendChild(dots); }
       } else if (opt.editor) {
         n.innerHTML = '<div class="ph"><span style="font-size:20px">🖼</span>사진 넣기</div>';
       } else n.hidden = true;
@@ -520,9 +599,14 @@
     } else if (e.type === 'emoji') {
       s.fontSize = Math.round(Math.min(e.w, e.h) * 0.82) + 'px';
       n.textContent = e.char || '💐';
+    } else if (e.type === 'shape' && e.kind === 'scallop') {
+      s.color = col(e.fill, 'var(--theme)');
+      n.innerHTML = scallopCard(e.w, e.h);
     } else if (e.type === 'shape') {
       s.background = col(e.fill, 'var(--theme)');
-      s.borderRadius = e.kind === 'ellipse' ? '50%' : (e.radius || 0) + 'px';
+      if (e.kind === 'heart') s.clipPath = `path('${heartPath(e.w, e.h)}')`;
+      if (e.kind === 'arch') s.borderRadius = `${e.w / 2}px ${e.w / 2}px ${e.radius || 0}px ${e.radius || 0}px`;
+      if (e.kind !== 'arch') s.borderRadius = e.kind === 'ellipse' ? '50%' : (e.radius || 0) + 'px';
       if (e.border) { s.borderWidth = e.border + 'px'; s.borderColor = col(e.borderColor, 'var(--ink)'); }
     } else if (e.type === 'widget') {
       renderWidget(n, e, d, opt);
@@ -535,10 +619,20 @@
     sec.className = 'blk';
     sec.dataset.id = b.id;
     sec.style.height = b.h + 'px';
+    if (b.tone === 'dark') sec.classList.add('dark'); // 테마색 바탕에 종이색 글자·버튼
     if (b.bg) sec.style.background = col(b.bg);
+    const edge = EDGE_TILE[b.edge];
+    if (edge) {
+      const m = `linear-gradient(#000,#000) top/100% calc(100% - ${edge[1]}px) no-repeat, ${edge[2]} bottom left/${edge[0]}px ${edge[1]}px repeat-x`;
+      sec.style.webkitMask = m; sec.style.mask = m;
+      sec.dataset.edge = b.edge;
+    }
     if (b.pattern) {
       const p = document.createElement('div'); p.className = 'blk-bg';
-      p.style.background = patternCss(b.pattern, col(b.patternColor, 'var(--theme)'));
+      const pc = col(b.patternColor, 'var(--theme)');
+      if (b.pattern === 'lace') { p.style.background = pc; p.style.webkitMaskImage = p.style.maskImage = LACE_TILE; p.style.webkitMaskSize = p.style.maskSize = '160px 160px'; }
+      else p.style.background = patternCss(b.pattern, pc);
+      if (b.patternOpacity != null) p.style.opacity = b.patternOpacity;
       sec.appendChild(p);
     }
     if (b.image) {
@@ -561,7 +655,9 @@
   function applyStyle(root, d) {
     const st = d.style || {};
     root.style.setProperty('--theme', st.theme || '#b3262e');
+    root.style.setProperty('--theme0', st.theme || '#b3262e'); // 어두운 블록 안에서도 원래 테마색을 쓸 수 있게
     root.style.setProperty('--bg', st.bg || '#fffaf7');
+    root.style.setProperty('--bg0', st.bg || '#fffaf7');
     root.style.setProperty('--ink', st.ink || '#3b3331');
     root.style.setProperty('--base-font', `'${st.font || 'Gowun Batang'}',serif`);
     root.style.setProperty('--base-size', (st.size || 15) + 'px');
@@ -600,7 +696,7 @@
   }
 
   window.INV = {
-    BASE_W, DRAFT_KEY, FONTS, STICKERS, WIDGETS, PATTERNS, TEXTURES, TOKENS,
+    BASE_W, DRAFT_KEY, FONTS, STICKERS, WIDGETS, PATTERNS, TEXTURES, EDGES, TOKENS,
     fillText, dateParts, stickerSvg, elNode, blockNode, applyStyle, renderPage, mount, toast,
   };
 })();
