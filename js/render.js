@@ -83,7 +83,21 @@
   const sheen = (u) => `<linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>`;
   const NS = 'vector-effect="non-scaling-stroke"'; // 크기를 바꿔도 선 굵기가 그대로
 
+  const STICKER_DIR = 'images/stickers/';
+  const photoSticker = (file, w, hh) => `<image href="${STICKER_DIR}${file}" width="${w}" height="${hh}" preserveAspectRatio="none"/>`;
+  // 검은 바탕의 흰 레이스 그림을 밝기 마스크로 써서, 레이스 부분만 고른 색으로 칠합니다
+  const laceMask = (u, file, x, y, w, hh) => `<defs><filter id="${u}f" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.2" intercept="-.08"/><feFuncG type="linear" slope="1.2" intercept="-.08"/><feFuncB type="linear" slope="1.2" intercept="-.08"/></feComponentTransfer></filter>` +
+    `<mask id="${u}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${hh}" style="mask-type:luminance"><image href="${STICKER_DIR}${file}" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="none" filter="url(#${u}f)"/></mask></defs>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="currentColor" mask="url(#${u})"/>`;
   const STICKERS = {
+    // 사진 같은 소재 (images/stickers). 레이스는 흑백 그림을 마스크로 써서 색을 바꿀 수 있고, 나머지는 원래 색 그대로입니다.
+    lacerect: { name: '레이스 액자 (사각)', vb: '0 0 720 900', body: (u) => laceMask(u, 'lace-rect.jpg', 0, 0, 720, 900) },
+    laceoval: { name: '레이스 액자 (타원)', vb: '0 0 720 900', body: (u) => laceMask(u, 'lace-oval.jpg', 0, 0, 720, 900) },
+    laceheart: { name: '레이스 액자 (하트)', vb: '0 0 900 900', body: (u) => laceMask(u, 'lace-heart.jpg', 0, 0, 900, 900) },
+    lacetrim: { name: '레이스 띠', vb: '0 135 1400 205', body: (u) => laceMask(u, 'lace-trim.jpg', 0, 0, 1400, 467) },
+    waxheart: { name: '하트 왁스 씰 (실물)', vb: '0 0 475 485', photo: true, body: () => photoSticker('wax-heart.png', 475, 485) },
+    satinbow: { name: '새틴 리본 (실물)', vb: '0 0 474 565', photo: true, body: () => photoSticker('satin-bow.png', 474, 565) },
+    goldlocket: { name: '금색 하트 로켓 (실물)', vb: '0 0 535 546', photo: true, body: () => photoSticker('gold-locket.png', 535, 546) },
     bow: { name: '새틴 리본', vb: '0 0 160 124', body: (u) => {
       const loop = 'M79 56C60 22 24 10 11 28C0 44 8 70 30 75C50 78 68 68 79 60z';
       const tail = 'M70 60C60 80 50 98 42 118l15-9 11 12c3-20 8-40 14-58z';

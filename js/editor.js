@@ -125,11 +125,11 @@
         S('flourish', 120, 396, 150, 25, { color: 'main' }),
         T('{날짜} {요일}\n{시간}', 440, { size: 15, color: '#3a2320', lh: 1.8 }),
         T('{예식장} {홀}', 508, { size: 13, color: '#3a2320' }),
-        S('heartseal', 143, 566, 104, 99, { color: 'main', shadow: true }),
+        S('waxheart', 143, 560, 104, 106, { shadow: true }),
       ] }, LACE_BG);
       if (p === 'locket') return { h: 740, bg: '#a8c4dc', pattern: 'pinstripe', patternColor: '#ffffff', edge: 'wave', els: [
-        IMG(113, 166, 164, 146, { mask: 'heart' }),
-        S('locket', 95, 116, 200, 214, { color: '#c7a04a', shadow: true }),
+        IMG(106, 152, 178, 166, { mask: 'heart' }),
+        S('goldlocket', 93, 112, 204, 208, { shadow: true }),
         T('{신랑영문} & {신부영문}', 396, { font: 'Bodoni Moda', size: 29, color: 'theme', lh: 1.3 }),
         T('{날짜숫자}', 462, { font: 'Cormorant Garamond', size: 19, color: '#22324a', ls: 4 }),
         T('{예식장} {홀}', 500, { size: 13, color: '#22324a', ls: 1 }),
@@ -144,7 +144,7 @@
       ] };
       return { h: 720, pattern: 'stripe', texture: 'velvet', els: [
         IMG(95, 170, 200, 262, { mask: 'oval', border: 6, borderColor: '#ffffff', shadow: true }),
-        S('bow', 110, 104, 170, 132, { shadow: true }),
+        S('satinbow', 128, 78, 134, 160, { shadow: true }),
         T('{신랑영문} & {신부영문}', 468, { font: 'Great Vibes', size: 40, color: '#ffffff', lh: 1.3 }),
         T('{날짜숫자}', 536, { font: 'Cormorant Garamond', size: 19, color: '#ffffff', ls: 4 }),
         T('{예식장} {홀}', 574, { size: 13, color: '#ffffff', ls: 1 }),
@@ -477,12 +477,16 @@
       p.append(g2, h('p', { class: 'hint', style: 'margin:8px 2px 0', text: '갖고 있는 PNG 스티커는 "＋ 사진"으로 넣을 수 있습니다. 투명 배경이 그대로 유지됩니다.' }));
     });
     else if (kind === 'shape') openPop(btn, (p) => {
-      const m = h('div', { class: 'menu' });
-      SHAPES.forEach(([k, name, desc]) => m.append(h('button', { onclick: () => {
-        closePop();
-        addEl(k === 'line' ? { type: 'shape', kind: 'rect', w: 200, h: 2, fill: 'theme' } : k === 'scallop' ? { type: 'shape', kind: k, w: 290, h: 360, fill: '#ffffff' } : { type: 'shape', kind: k, w: 140, h: k === 'heart' ? 129 : k === 'arch' ? 190 : 140, fill: 'theme', radius: k === 'rect' ? 14 : 0, opacity: k === 'heart' ? 1 : 0.25 });
-      } }, name, h('small', { text: desc }))));
-      p.append(m);
+      p.append(h('div', { class: 'ttl', text: '도형' }));
+      const g = h('div', { class: 'stk shp' });
+      SHAPES.forEach(([k, name, desc]) => {
+        // 실제로 그려지는 모양을 작게 보여 줍니다
+        const pv = k === 'line' ? { kind: 'rect', w: 40, h: 2, y: 19 } : { kind: k, w: k === 'arch' ? 30 : 40, h: k === 'heart' ? 37 : 40, x: k === 'arch' ? 5 : 0, radius: k === 'rect' ? 6 : 0 };
+        const node = INV.elNode(Object.assign({ id: 'pv', type: 'shape', x: 0, y: 0, fill: D.style.theme }, pv), D, { editor: true });
+        g.append(h('button', { title: name + ' · ' + desc, onclick: () => { closePop(); addEl(k === 'line' ? { type: 'shape', kind: 'rect', w: 200, h: 2, fill: 'theme' } : k === 'scallop' ? { type: 'shape', kind: k, w: 290, h: 360, fill: '#ffffff' } : { type: 'shape', kind: k, w: 140, h: k === 'heart' ? 129 : k === 'arch' ? 190 : 140, fill: 'theme', radius: k === 'rect' ? 14 : 0, opacity: k === 'heart' ? 1 : 0.25 }); } },
+          h('span', { class: 'pvbox' }, node), h('small', { text: name })));
+      });
+      p.append(g);
     });
     else if (kind === 'widget') openPop(btn, (p) => {
       const m = h('div', { class: 'menu' });
@@ -817,7 +821,7 @@
       F('예식 시작 후 몇 분 뒤에 열까요', inp(i, 'unlockAfterMinutes', { type: 'number', min: 0, max: 600, def: 10 })),
       h('p', { class: 'hint', text: 'apps-script/Code.gs의 예식 시각도 같은 값으로 맞춰야 합니다. 연결 방법은 README에 있습니다.' }),
       sec('처음부터'),
-      h('div', { class: 'row' }, chip('시작 단계 다시 하기', () => { if (confirm('지금 꾸민 내용을 지우고 처음부터 다시 만들까요?\n(저장한 파일은 다시 저장하기 전까지 그대로 있습니다)')) openWizard(D.info); }, 'danger')));
+      h('div', { class: 'row' }, chip('시작 단계 다시 하기', () => openWizard(D.info), 'danger')));
   }
 
   /* ---------- 한글 이름 → 영문 표기 ---------- */
@@ -897,11 +901,12 @@
             h('div', { class: 'pv' }, page), h('span', { text: PRESETS[k].name })));
         });
         box.append(h('h2', { text: '시작할 디자인을 골라 주세요' }),
-          h('p', { class: 'd', text: '고른 뒤에도 색·글꼴·배치를 모두 바꿀 수 있습니다.' }), grid);
+          h('p', { class: 'd', text: D ? '시작하면 지금 꾸민 내용이 새 디자인으로 바뀝니다. 실행취소(⌘Z)로 되돌릴 수 있습니다.' : '고른 뒤에도 색·글꼴·배치를 모두 바꿀 수 있습니다.' }), grid);
       }
       box.append(h('div', { class: 'err', text: err || '' }),
         h('div', { class: 'nav' },
-          step > 1 ? h('button', { class: 'tb', text: '이전', onclick: () => { step--; draw(); } }) : h('span'),
+          step > 1 ? h('button', { class: 'tb', text: '이전', onclick: () => { step--; draw(); } })
+            : D ? h('button', { class: 'tb', text: '취소', onclick: () => { wizard.hidden = true; } }) : h('span'),
           h('button', { class: 'tb primary', text: step < 3 ? '다음' : '이 디자인으로 시작', onclick: next })));
       wizard.innerHTML = '';
       wizard.append(box);
@@ -920,11 +925,12 @@
       ];
       info.uploadUrl = info.uploadUrl || '';
       if (info.unlockAfterMinutes == null) info.unlockAfterMinutes = 10;
+      const had = !!D; // 꾸미던 것이 있으면 기록을 남겨 실행취소로 되돌릴 수 있게 합니다
       D = makeDesign(info, preset);
       wizard.hidden = true;
       sel = { b: D.blocks[0].id, e: null };
       tab = 'edit';
-      hist = []; hi = -1;
+      if (!had) { hist = []; hi = -1; }
       commit();
       stage.scrollTop = 0;
       INV.toast('청첩장 틀을 만들었습니다');
