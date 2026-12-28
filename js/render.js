@@ -21,6 +21,12 @@
     ['Great Vibes', 'Great Vibes (영문 필기)'],
     ['Bodoni Moda', 'Bodoni (영문 제목)'],
     ['Anton', 'Anton (영문 굵은 제목)'],
+    ['Caveat', 'Caveat (영문 손글씨)'],
+    ['Gochi Hand', 'Gochi Hand (영문 펜글씨)'],
+    ['Yeseva One', 'Yeseva One (영문 복고풍 제목)'],
+    ['Gloock', 'Gloock (영문 복고풍 제목)'],
+    ['Abril Fatface', 'Abril Fatface (영문 굵은 세리프)'],
+    ['Rozha One', 'Rozha One (영문 굵은 세리프)'],
     ['Cormorant Garamond', 'Cormorant (영문)'],
     ['Playfair Display', 'Playfair (영문)'],
   ];
@@ -102,12 +108,24 @@
     pearlheart: { g: 'real', name: '진주 하트', vb: '0 0 506 488', photo: true, body: () => photoSticker('pearl-heart.png', 506, 488) },
     rose: { g: 'real', name: '빨간 장미', vb: '0 0 382 572', photo: true, body: () => photoSticker('rose.png', 382, 572) },
     lily: { g: 'real', name: '흰 백합', vb: '0 0 444 586', photo: true, body: () => photoSticker('lily.png', 444, 586) },
+    // 두들: 삐뚤빼뚤한 펜 선에 색을 칠한 손그림
+    dbow: { g: 'doodle', name: '분홍 리본', vb: '0 0 427 461', photo: true, body: () => photoSticker('d-bow.png', 427, 461) },
+    dbanner: { g: 'doodle', name: '분홍 띠 (글 바탕)', vb: '0 0 700 170', photo: true, body: () => photoSticker('d-banner.png', 700, 170) },
+    dheartframe: { g: 'doodle', name: '하트 액자', vb: '0 0 464 446', photo: true, body: () => photoSticker('d-heartframe.png', 464, 446) },
+    dframe: { g: 'doodle', name: '물결 액자', vb: '0 0 341 457', photo: true, body: () => photoSticker('d-frame.png', 341, 457) },
+    dmartini: { g: 'doodle', name: '마티니', vb: '0 0 280 479', photo: true, body: () => photoSticker('d-martini.png', 280, 479) },
+    dglass: { g: 'doodle', name: '분홍 칵테일', vb: '0 0 299 496', photo: true, body: () => photoSticker('d-glass.png', 299, 496) },
+    dbells: { g: 'doodle', name: '종', vb: '0 0 408 338', photo: true, body: () => photoSticker('d-bells.png', 408, 338) },
+    dcake: { g: 'doodle', name: '케이크 조각', vb: '0 0 404 393', photo: true, body: () => photoSticker('d-cake.png', 404, 393) },
+    dflower: { g: 'doodle', name: '분홍 꽃', vb: '0 0 260 477', photo: true, body: () => photoSticker('d-flower.png', 260, 477) },
+    dhearts: { g: 'doodle', name: '하트와 별', vb: '0 0 309 308', photo: true, body: () => photoSticker('d-hearts.png', 309, 308) },
     // 손그림: 검은 바탕의 흰 선 그림을 마스크로 써서 색을 바꿀 수 있습니다
     inkswans: { g: 'ink', name: '백조 한 쌍', vb: '0 0 800 640', body: (u) => laceMask(u, 'ink-swans.jpg', 0, 0, 800, 640, 2.4) },
     inkcake: { g: 'ink', name: '웨딩 케이크', vb: '0 0 640 800', body: (u) => laceMask(u, 'ink-cake.jpg', 0, 0, 640, 800, 2.4) },
     inktoast: { g: 'ink', name: '건배', vb: '0 0 800 800', body: (u) => laceMask(u, 'ink-toast.jpg', 0, 0, 800, 800, 2.4) },
     inkbouquet: { g: 'ink', name: '부케', vb: '0 0 640 800', body: (u) => laceMask(u, 'ink-bouquet.jpg', 0, 0, 640, 800, 2.4) },
     inkcupid: { g: 'ink', name: '큐피드', vb: '0 0 800 800', body: (u) => laceMask(u, 'ink-cupid.jpg', 0, 0, 800, 800, 2.4) },
+    inkguests: { g: 'ink', name: '건배하는 하객들', vb: '0 60 1000 440', body: (u) => laceMask(u, 'ink-guests.jpg', 0, 0, 1000, 562, 1.8) },
     inktable: { g: 'ink', name: '테이블 세팅', vb: '0 0 800 640', body: (u) => laceMask(u, 'ink-table.jpg', 0, 0, 800, 640, 2.4) },
     goldlocket: { g: 'real', name: '금색 하트 로켓 (실물)', vb: '0 0 535 546', photo: true, body: () => photoSticker('gold-locket.png', 535, 546) },
     bow: { name: '새틴 리본', vb: '0 0 160 124', body: (u) => {
@@ -593,6 +611,10 @@
       if (e.ls) s.letterSpacing = e.ls + 'px';
       if (e.lh) s.lineHeight = e.lh;
       if (e.bg) { s.background = col(e.bg); s.padding = '6px 12px'; s.borderRadius = '8px'; }
+      if (e.tshadow === 'offset') { // 겹 그림자: 글자 뒤에 같은 글자를 어긋나게 겹쳐 인쇄물처럼 도톰하게
+        const c = col(e.tshadowColor, '#1a1a1a'), n2 = Math.max(1, Math.round((e.size || 15) * 0.05));
+        s.textShadow = Array.from({ length: n2 * 2 }, (_, i) => `${(i + 1) / 2}px ${(i + 1) / 2}px 0 ${c}`).join(',');
+      } else if (e.tshadow === 'soft') s.textShadow = `0 ${Math.max(1, Math.round((e.size || 15) * 0.06))}px ${Math.max(3, Math.round((e.size || 15) * 0.22))}px ${col(e.tshadowColor, 'rgba(0,0,0,.45)')}`;
       n.textContent = fillText(e.text, d.info);
     } else if (e.type === 'image') {
       const r = (e.radius || 0) + 'px';

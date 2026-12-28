@@ -79,6 +79,7 @@
     modern: { name: '모던 아이보리', theme: '#8a6f4d', bg: '#f7f3ec', ink: '#2e2a26', font: 'Noto Serif KR', texture: 'linen' },
     lace: { name: '버건디 레이스', theme: '#7b1522', bg: '#f3eadc', ink: '#3a2320', font: 'Gowun Batang', texture: 'paper' },
     locket: { name: '블루 로켓', theme: '#b3202c', bg: '#f4f1ea', ink: '#22324a', font: 'Nanum Myeongjo', texture: 'paper' },
+    doodle: { name: '두들 파티', theme: '#e8509c', bg: '#fbf8ee', ink: '#1c1c1c', font: 'Gaegu', texture: 'paper' },
     editorial: { name: '에디토리얼', theme: '#d3202a', bg: '#f1eee8', ink: '#151515', font: 'Noto Sans KR', texture: 'none' },
   };
   const T = (text, y, o) => Object.assign({ id: uid(), type: 'text', text, x: 30, y, w: 330, size: 15, align: 'center' }, o);
@@ -134,6 +135,20 @@
         T('{날짜숫자}', 462, { font: 'Cormorant Garamond', size: 19, color: '#22324a', ls: 4 }),
         T('{예식장} {홀}', 500, { size: 13, color: '#22324a', ls: 1 }),
         S('linebow', 130, 556, 130, 104),
+      ] };
+      if (p === 'doodle') return { h: 770, els: [
+        S('dbow', 122, 26, 146, 158),
+        T('{신랑영문} & {신부영문}', 190, { font: 'Caveat', size: 46, color: '#1c1c1c', lh: 1.2, x: 20, w: 350 }),
+        T('are getting married', 250, { font: 'Caveat', size: 27, color: '#1c1c1c' }),
+        S('dbanner', 60, 300, 270, 66),
+        T('SAVE THE DATE', 318, { font: 'Gochi Hand', size: 20, color: '#1c1c1c', ls: 2, x: 95, w: 200 }),
+        T('{영문날짜}', 386, { font: 'Caveat', size: 27, color: '#1c1c1c', x: 30, w: 330 }),
+        S('dmartini', 8, 440, 78, 133, { rot: -10 }),
+        S('dglass', 306, 444, 76, 126, { rot: 9 }),
+        IMG(118, 474, 154, 142, { mask: 'heart', fx: 'mono' }),
+        S('dheartframe', 93, 448, 204, 196),
+        T('{예식장} {홀}', 690, { size: 18, color: '#1c1c1c' }),
+        S('dhearts', 300, 640, 70, 70, { rot: 8 }),
       ] };
       if (p === 'editorial') return { h: 760, bg: '#151515', tone: 'dark', els: [
         IMG(0, 150, 390, 500, { fx: 'mono' }),
@@ -511,7 +526,7 @@
     if (kind === 'text') { closePop(); addEl({ type: 'text', text: '문구를 입력하세요', w: 260, size: 16, align: 'center' }); }
     else if (kind === 'image') { closePop(); pickImage((im) => addEl(Object.assign({ type: 'image', src: im.src }, fitSize(im, 220, 300)))); }
     else if (kind === 'sticker') openPop(btn, (p) => {
-      [['real', '실물 소재 (원래 색 그대로)'], ['lace', '레이스 (색 변경 가능)'], ['ink', '손그림 (색 변경 가능)'], [undefined, '기본 (색 변경 가능)']].forEach(([grp, title]) => {
+      [['real', '실물 소재 (원래 색 그대로)'], ['doodle', '두들 (원래 색 그대로)'], ['lace', '레이스 (색 변경 가능)'], ['ink', '손그림 (색 변경 가능)'], [undefined, '기본 (색 변경 가능)']].forEach(([grp, title]) => {
         const g = h('div', { class: 'stk' });
         Object.keys(STICKERS).filter((k) => STICKERS[k].g === grp).forEach((k) => {
           const b = h('button', { title: STICKERS[k].name, onclick: () => { closePop(); addEl(Object.assign({ type: 'sticker', kind: k, color: 'theme' }, stickerSize(k))); } });
@@ -711,7 +726,9 @@
         h('div', { class: 'g2' },
           F('자간', inp(e, 'ls', { type: 'number', min: -5, max: 30, step: 0.5, def: 0 })),
           F('행간', inp(e, 'lh', { type: 'number', min: 0.8, max: 4, step: 0.05, def: 1.7 }))),
-        F('글자 바탕색', colr(e, 'bg', { none: '없음', def: '#ffffff' })));
+        F('글자 바탕색', colr(e, 'bg', { none: '없음', def: '#ffffff' })),
+        F('글자 그림자', pick(e, 'tshadow', [['', '없음'], ['offset', '겹 그림자 (복고풍 인쇄 느낌)'], ['soft', '부드러운 그림자']])),
+        F('그림자 색', colr(e, 'tshadowColor', { none: '기본 (검정)', def: '#1a1a1a' })));
     } else if (e.type === 'image') {
       put(h('div', { class: 'row' }, chip(e.src ? '사진 바꾸기' : '사진 넣기', () => replaceImage(e), 'on')),
         F('사진 모양', pick(e, 'mask', [['', '사각형'], ['arch', '아치'], ['oval', '타원'], ['heart', '하트']])),
