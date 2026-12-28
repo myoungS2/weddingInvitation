@@ -86,18 +86,30 @@
   const STICKER_DIR = 'images/stickers/';
   const photoSticker = (file, w, hh) => `<image href="${STICKER_DIR}${file}" width="${w}" height="${hh}" preserveAspectRatio="none"/>`;
   // 검은 바탕의 흰 레이스 그림을 밝기 마스크로 써서, 레이스 부분만 고른 색으로 칠합니다
-  const laceMask = (u, file, x, y, w, hh) => `<defs><filter id="${u}f" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.2" intercept="-.08"/><feFuncG type="linear" slope="1.2" intercept="-.08"/><feFuncB type="linear" slope="1.2" intercept="-.08"/></feComponentTransfer></filter>` +
+  const laceMask = (u, file, x, y, w, hh, gain) => `<defs><filter id="${u}f" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="${gain || 1.2}" intercept="-.08"/><feFuncG type="linear" slope="${gain || 1.2}" intercept="-.08"/><feFuncB type="linear" slope="${gain || 1.2}" intercept="-.08"/></feComponentTransfer></filter>` +
     `<mask id="${u}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${hh}" style="mask-type:luminance"><image href="${STICKER_DIR}${file}" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="none" filter="url(#${u}f)"/></mask></defs>` +
     `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="currentColor" mask="url(#${u})"/>`;
   const STICKERS = {
     // 사진 같은 소재 (images/stickers). 레이스는 흑백 그림을 마스크로 써서 색을 바꿀 수 있고, 나머지는 원래 색 그대로입니다.
-    lacerect: { name: '레이스 액자 (사각)', vb: '0 0 720 900', body: (u) => laceMask(u, 'lace-rect.jpg', 0, 0, 720, 900) },
-    laceoval: { name: '레이스 액자 (타원)', vb: '0 0 720 900', body: (u) => laceMask(u, 'lace-oval.jpg', 0, 0, 720, 900) },
-    laceheart: { name: '레이스 액자 (하트)', vb: '0 0 900 900', body: (u) => laceMask(u, 'lace-heart.jpg', 0, 0, 900, 900) },
-    lacetrim: { name: '레이스 띠', vb: '0 135 1400 205', body: (u) => laceMask(u, 'lace-trim.jpg', 0, 0, 1400, 467) },
-    waxheart: { name: '하트 왁스 씰 (실물)', vb: '0 0 475 485', photo: true, body: () => photoSticker('wax-heart.png', 475, 485) },
-    satinbow: { name: '새틴 리본 (실물)', vb: '0 0 474 565', photo: true, body: () => photoSticker('satin-bow.png', 474, 565) },
-    goldlocket: { name: '금색 하트 로켓 (실물)', vb: '0 0 535 546', photo: true, body: () => photoSticker('gold-locket.png', 535, 546) },
+    lacerect: { g: 'lace', name: '레이스 액자 (사각)', vb: '0 0 720 900', body: (u) => laceMask(u, 'lace-rect.jpg', 0, 0, 720, 900) },
+    laceoval: { g: 'lace', name: '레이스 액자 (타원)', vb: '0 0 720 900', body: (u) => laceMask(u, 'lace-oval.jpg', 0, 0, 720, 900) },
+    laceheart: { g: 'lace', name: '레이스 액자 (하트)', vb: '0 0 900 900', body: (u) => laceMask(u, 'lace-heart.jpg', 0, 0, 900, 900) },
+    lacetrim: { g: 'lace', name: '레이스 띠', vb: '0 135 1400 205', body: (u) => laceMask(u, 'lace-trim.jpg', 0, 0, 1400, 467) },
+    waxheart: { g: 'real', name: '하트 왁스 씰 (실물)', vb: '0 0 475 485', photo: true, body: () => photoSticker('wax-heart.png', 475, 485) },
+    satinbow: { g: 'real', name: '새틴 리본 (실물)', vb: '0 0 474 565', photo: true, body: () => photoSticker('satin-bow.png', 474, 565) },
+    bluebow: { g: 'real', name: '하늘색 새틴 리본', vb: '0 0 483 568', photo: true, body: () => photoSticker('blue-bow.png', 483, 568) },
+    envelope: { g: 'real', name: '버건디 봉투', vb: '0 0 547 372', photo: true, body: () => photoSticker('envelope.png', 547, 372) },
+    pearlheart: { g: 'real', name: '진주 하트', vb: '0 0 506 488', photo: true, body: () => photoSticker('pearl-heart.png', 506, 488) },
+    rose: { g: 'real', name: '빨간 장미', vb: '0 0 382 572', photo: true, body: () => photoSticker('rose.png', 382, 572) },
+    lily: { g: 'real', name: '흰 백합', vb: '0 0 444 586', photo: true, body: () => photoSticker('lily.png', 444, 586) },
+    // 손그림: 검은 바탕의 흰 선 그림을 마스크로 써서 색을 바꿀 수 있습니다
+    inkswans: { g: 'ink', name: '백조 한 쌍', vb: '0 0 800 640', body: (u) => laceMask(u, 'ink-swans.jpg', 0, 0, 800, 640, 2.4) },
+    inkcake: { g: 'ink', name: '웨딩 케이크', vb: '0 0 640 800', body: (u) => laceMask(u, 'ink-cake.jpg', 0, 0, 640, 800, 2.4) },
+    inktoast: { g: 'ink', name: '건배', vb: '0 0 800 800', body: (u) => laceMask(u, 'ink-toast.jpg', 0, 0, 800, 800, 2.4) },
+    inkbouquet: { g: 'ink', name: '부케', vb: '0 0 640 800', body: (u) => laceMask(u, 'ink-bouquet.jpg', 0, 0, 640, 800, 2.4) },
+    inkcupid: { g: 'ink', name: '큐피드', vb: '0 0 800 800', body: (u) => laceMask(u, 'ink-cupid.jpg', 0, 0, 800, 800, 2.4) },
+    inktable: { g: 'ink', name: '테이블 세팅', vb: '0 0 800 640', body: (u) => laceMask(u, 'ink-table.jpg', 0, 0, 800, 640, 2.4) },
+    goldlocket: { g: 'real', name: '금색 하트 로켓 (실물)', vb: '0 0 535 546', photo: true, body: () => photoSticker('gold-locket.png', 535, 546) },
     bow: { name: '새틴 리본', vb: '0 0 160 124', body: (u) => {
       const loop = 'M79 56C60 22 24 10 11 28C0 44 8 70 30 75C50 78 68 68 79 60z';
       const tail = 'M70 60C60 80 50 98 42 118l15-9 11 12c3-20 8-40 14-58z';

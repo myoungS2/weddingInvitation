@@ -400,6 +400,7 @@
   /* ---------- 팝오버 ---------- */
   function openPop(anchor, build) {
     pop.innerHTML = '';
+    pop.classList.remove('wide');
     build(pop);
     pop.hidden = false;
     const r = anchor.getBoundingClientRect();
@@ -423,6 +424,53 @@
         const w = wrapOf(b.id); if (w) w.scrollIntoView({ block: 'center', behavior: 'smooth' });
       } }, BLOCKS[k].name, h('small', { text: BLOCKS[k].desc }))));
       p.append(m);
+    });
+  }
+
+  /* ---------- 추천 문구 ---------- */
+  // {신랑} 같은 자리는 예식 정보로 바뀝니다. 고른 뒤 자유롭게 고쳐 쓰면 됩니다.
+  const PHRASES = {
+    intro: ['인트로', [
+      '{신랑} 그리고 {신부}\n결혼합니다',
+      '저희 두 사람의 결혼식에 초대합니다',
+      '우리, 결혼합니다',
+      '{날짜} {요일}\n두 사람이 하나가 됩니다',
+      '오래 기다려 온 날에\n소중한 분들을 모십니다',
+      '사랑으로 가득 채운 날,\n함께해 주세요',
+      'We are getting married',
+      'Save the date\n{날짜숫자}',
+      'The wedding of\n{신랑영문} & {신부영문}',
+      'Together with their families\n{신랑영문} and {신부영문}\ninvite you to celebrate their wedding',
+    ]],
+    greeting: ['인사말', [
+      '서로 다른 길을 걸어온 두 사람이\n이제 같은 길을 함께 걸으려 합니다.\n\n귀한 걸음 하시어\n저희의 시작을 축복해 주시면\n더없는 기쁨으로 간직하겠습니다.',
+      '봄처럼 다가온 사람과\n평생을 약속하려 합니다.\n\n저희 두 사람이 사랑의 이름으로\n지켜 나갈 수 있도록\n앞날을 축복해 주시면 감사하겠습니다.',
+      '함께 있을 때 가장 나다운 사람,\n그런 사람을 만나 결혼합니다.\n\n바쁘시더라도 오셔서\n따뜻한 마음으로 지켜봐 주세요.',
+      '오랜 시간 곁을 지켜 준 서로에게\n이제 평생의 약속을 하려 합니다.\n\n저희의 첫걸음에 함께해 주시면\n큰 힘이 되겠습니다.',
+      '두 사람이 만나 사랑을 하고,\n그 사랑으로 한 가정을 이루려 합니다.\n\n부디 오셔서 자리를 빛내 주시고\n기쁨을 함께 나누어 주세요.',
+    ]],
+    closing: ['맺음말', [
+      '축하해 주셔서 감사합니다.\n서로 아끼고 존중하며 예쁘게 살겠습니다.',
+      '보내 주신 마음 오래 간직하며\n행복하게 잘 살겠습니다.',
+      '귀한 걸음 해 주셔서 감사합니다.\n받은 사랑, 살면서 갚아 나가겠습니다.',
+      '함께해 주신 모든 분께\n진심으로 감사드립니다.',
+      '오늘의 마음 잊지 않고\n늘 처음처럼 사랑하겠습니다.',
+      '멀리서 마음으로 축하해 주시는 분들께도\n깊이 감사드립니다.',
+      'Thank you for being part of our day',
+      'With love,\n{신랑영문} & {신부영문}',
+    ]],
+  };
+  function phraseMenu(anchor, start, onPick) {
+    openPop(anchor, (p) => {
+      p.classList.add('wide');
+      const tabs = h('div', { class: 'row' }), list = h('div', { class: 'menu phr' });
+      const show = (key) => {
+        tabs.innerHTML = ''; list.innerHTML = '';
+        Object.keys(PHRASES).forEach((k) => tabs.append(chip(PHRASES[k][0], () => show(k), k === key ? 'on' : '')));
+        PHRASES[key][1].forEach((t) => list.append(h('button', { type: 'button', text: INV.fillText(t, D.info), onclick: () => { closePop(); onPick(t); } })));
+      };
+      show(start);
+      p.append(h('div', { class: 'ttl', text: '추천 문구 · 고르면 지금 문구가 바뀝니다' }), tabs, list);
     });
   }
 
@@ -463,15 +511,17 @@
     if (kind === 'text') { closePop(); addEl({ type: 'text', text: '문구를 입력하세요', w: 260, size: 16, align: 'center' }); }
     else if (kind === 'image') { closePop(); pickImage((im) => addEl(Object.assign({ type: 'image', src: im.src }, fitSize(im, 220, 300)))); }
     else if (kind === 'sticker') openPop(btn, (p) => {
-      p.append(h('div', { class: 'ttl', text: '스티커' }));
-      const g = h('div', { class: 'stk' });
-      Object.keys(STICKERS).forEach((k) => {
-        const b = h('button', { title: STICKERS[k].name, onclick: () => { closePop(); addEl(Object.assign({ type: 'sticker', kind: k, color: 'theme' }, stickerSize(k))); } });
-        b.style.color = D.style.theme;
-        b.innerHTML = INV.stickerSvg(k).replace('preserveAspectRatio="none"', '');
-        g.append(b);
+      [['real', '실물 소재 (원래 색 그대로)'], ['lace', '레이스 (색 변경 가능)'], ['ink', '손그림 (색 변경 가능)'], [undefined, '기본 (색 변경 가능)']].forEach(([grp, title]) => {
+        const g = h('div', { class: 'stk' });
+        Object.keys(STICKERS).filter((k) => STICKERS[k].g === grp).forEach((k) => {
+          const b = h('button', { title: STICKERS[k].name, onclick: () => { closePop(); addEl(Object.assign({ type: 'sticker', kind: k, color: 'theme' }, stickerSize(k))); } });
+          b.style.color = D.style.theme;
+          b.innerHTML = INV.stickerSvg(k).replace('preserveAspectRatio="none"', '');
+          g.append(b);
+        });
+        p.append(h('div', { class: 'ttl', text: title }), g);
       });
-      p.append(g, h('div', { class: 'ttl', text: '이모지' }));
+      p.append(h('div', { class: 'ttl', text: '이모지' }));
       const g2 = h('div', { class: 'stk' });
       EMOJI.forEach((c) => g2.append(h('button', { text: c, onclick: () => { closePop(); addEl({ type: 'emoji', char: c, w: 60, h: 60 }); } })));
       p.append(g2, h('p', { class: 'hint', style: 'margin:8px 2px 0', text: '갖고 있는 PNG 스티커는 "＋ 사진"으로 넣을 수 있습니다. 투명 배경이 그대로 유지됩니다.' }));
@@ -649,7 +699,9 @@
         commit(false);
         ta.focus();
       });
-      put(F('문구', ta), F('', tok),
+      const here = /맺음|감사/.test(b.name || '') ? 'closing' : /인사|초대/.test(b.name || '') ? 'greeting' : 'intro';
+      const rec = chip('추천 문구 고르기', (ev) => phraseMenu(ev.currentTarget, here, (text) => { e.text = text; commit(); }));
+      put(F('문구', ta), h('div', { class: 'row' }, rec), F('', tok),
         h('p', { class: 'hint', text: '{신랑}, {날짜}처럼 중괄호로 쓴 곳은 "예식 정보" 탭의 내용으로 자동으로 바뀝니다.' }),
         h('div', { class: 'g2' }, F('글꼴', pick(e, 'font', FONTS)), F('크기', inp(e, 'size', { type: 'number', min: 8, max: 120, def: 15 }))),
         F('글자색', colr(e, 'color', { none: '기본색' })),
