@@ -508,6 +508,54 @@
     });
   }
 
+  /* ---------- 사진 (자르기 · 회전 반영) ---------- */
+  // o: { posX, posY, zoom, turn, fx } — 틀(w×hh)을 꽉 채우고, 보이는 위치·확대·90도 회전을 반영합니다
+  function photoNode(src, o, w, hh) {
+    o = o || {};
+    const wrap = document.createElement('div'); wrap.className = 'crop';
+    const img = document.createElement('img');
+    img.src = src; img.alt = ''; img.loading = 'lazy'; img.draggable = false;
+    const px = o.posX == null ? 50 : +o.posX, py = o.posY == null ? 50 : +o.posY;
+    const t = ((+o.turn || 0) % 360 + 360) % 360, z = Math.max(1, +o.zoom || 1);
+    const fx = o.flip ? 100 - px : px; // 좌우로 뒤집은 사진은 뒤집기 전 위치로 바꿔 계산합니다
+    let ox = fx, oy = py; // 돌린 사진은 화면 기준 위치를 사진 기준으로 바꿔 줍니다
+    if (t === 90) { ox = py; oy = 100 - fx; } else if (t === 180) { ox = 100 - fx; oy = 100 - py; } else if (t === 270) { ox = 100 - py; oy = fx; }
+    img.style.objectPosition = `${ox}% ${oy}%`;
+    if (t === 90 || t === 270) Object.assign(img.style, { position: 'absolute', width: hh + 'px', height: w + 'px', left: (w - hh) / 2 + 'px', top: (hh - w) / 2 + 'px' });
+    if (t || o.flip) img.style.transform = `${o.flip ? 'scaleX(-1) ' : ''}rotate(${t}deg)`;
+    if (z > 1) { wrap.style.transform = `scale(${z})`; wrap.style.transformOrigin = `${px}% ${py}%`; }
+    if (o.fx === 'mono') img.style.filter = 'grayscale(1) contrast(1.08)';
+    else if (o.fx === 'film') img.style.filter = 'sepia(.28) saturate(.82) contrast(.94) brightness(1.04)';
+    else if (o.fx === 'duo' || o.fx === 'halftone') { // 어두운 곳은 테마색, 밝은 곳은 종이색으로 찍은 듯한 2도 인쇄
+      wrap.style.background = 'var(--theme0)';
+      img.style.filter = 'grayscale(1) contrast(1.15)';
+      img.style.mixBlendMode = 'screen';
+    }
+    wrap.appendChild(img);
+    return wrap;
+  }
+  // 사진을 누르면 화면 가득 크게 보여 줍니다 (하객 화면)
+  function openViewer(photos, start) {
+    let i = start;
+    const wrap = document.createElement('div'); wrap.className = 'inv-viewer';
+    const img = document.createElement('img'); img.alt = '';
+    const cnt = document.createElement('span'); cnt.className = 'cnt';
+    const mk = (cls, label, text, fn) => { const b = document.createElement('button'); b.className = cls; b.type = 'button'; b.setAttribute('aria-label', label); b.textContent = text; b.onclick = (ev) => { ev.stopPropagation(); fn(); }; return b; };
+    const show = () => { img.src = photos[i].src; const t = +photos[i].turn || 0; img.style.transform = t || photos[i].flip ? `${photos[i].flip ? 'scaleX(-1) ' : ''}rotate(${t}deg)` : ''; img.style.maxWidth = t % 180 ? '100vh' : ''; img.style.maxHeight = t % 180 ? '100vw' : ''; cnt.textContent = `${i + 1} / ${photos.length}`; };
+    const go = (d) => { i = (i + d + photos.length) % photos.length; show(); };
+    const close = () => { wrap.remove(); document.removeEventListener('keydown', key); };
+    const key = (ev) => { if (ev.key === 'Escape') close(); else if (ev.key === 'ArrowLeft') go(-1); else if (ev.key === 'ArrowRight') go(1); };
+    wrap.append(img, cnt, mk('x', '닫기', '✕', close));
+    if (photos.length > 1) wrap.append(mk('nv l', '이전 사진', '‹', () => go(-1)), mk('nv r', '다음 사진', '›', () => go(1)));
+    let sx = null;
+    wrap.addEventListener('touchstart', (ev) => { sx = ev.touches[0].clientX; }, { passive: true });
+    wrap.addEventListener('touchend', (ev) => { if (sx == null) return; const dx = ev.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40 && photos.length > 1) go(dx < 0 ? 1 : -1); });
+    wrap.onclick = (ev) => { if (ev.target === wrap) close(); };
+    document.addEventListener('keydown', key);
+    show();
+    document.body.appendChild(wrap);
+  }
+
   /* ---------- 기능 요소 ---------- */
   const WIDGETS = {
     countdown: { name: '카운트다운', w: 280, h: 72 },
@@ -517,6 +565,7 @@
     accounts: { name: '계좌(마음 전하실 곳) 버튼', w: 310, h: 52 },
     upload: { name: '하객 사진 올리기 버튼', w: 250, h: 56 },
     share: { name: '공유 버튼', w: 170, h: 40 },
+    photobook: { name: '포토북 (사진 여러 장)', w: 330, h: 470 },
   };
   function wbtn(label, e, tag) {
     const b = document.createElement(tag || 'button');
@@ -586,6 +635,62 @@
         else copyText(url, '청첩장 주소를 복사했어요');
       };
       n.appendChild(b);
+    } else if (e.kind === 'photobook') {
+      const photos = (e.photos || []).filter((p) => p && p.src);
+      if (!photos.length) {
+        if (opt.editor) n.innerHTML = '<div class="ph"><span style="font-size:20px">🖼</span>포토북 · 오른쪽에서 사진을 추가해 주세요</div>';
+        else n.hidden = true;
+        return;
+      }
+      const box = document.createElement('div'); box.className = 'w-book';
+      const view = (i) => { if (!opt.editor) openViewer(photos, i); };
+      const btn = (text, label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-label', label); b.onclick = fn; return b; };
+      if (e.mode === 'grid') { // 격자: 6장씩 넘겨 봅니다
+        const per = 6, pages = Math.ceil(photos.length / per), gap = 8, top = pages > 1 ? 36 : 0;
+        const cw = (e.w - gap) / 2, ch = (e.h - top - gap * 2) / 3;
+        let page = 0;
+        const pager = document.createElement('div'); pager.className = 'pg';
+        const grid = document.createElement('div'); grid.className = 'grid';
+        const draw = () => {
+          grid.innerHTML = '';
+          photos.slice(page * per, page * per + per).forEach((p, i) => {
+            const c = document.createElement('div'); c.className = 'cell';
+            c.style.width = cw + 'px'; c.style.height = ch + 'px';
+            c.appendChild(photoNode(p.src, Object.assign({ fx: e.fx }, p), cw, ch));
+            c.onclick = () => view(page * per + i);
+            grid.appendChild(c);
+          });
+          pager.innerHTML = '';
+          if (pages > 1) {
+            const lab = document.createElement('span'); lab.textContent = `${page + 1} / ${pages}`;
+            pager.append(btn('‹', '이전 쪽', () => { page = (page - 1 + pages) % pages; draw(); }), lab, btn('›', '다음 쪽', () => { page = (page + 1) % pages; draw(); }));
+          }
+        };
+        draw();
+        if (pages > 1) box.appendChild(pager);
+        box.appendChild(grid);
+      } else { // 큰 사진 한 장 + 아래에 작은 사진 줄
+        const th = photos.length > 1 ? 54 : 0, gap = th ? 8 : 0, mh = e.h - th - gap;
+        let cur = 0;
+        const main = document.createElement('div'); main.className = 'main'; main.style.height = mh + 'px';
+        const strip = document.createElement('div'); strip.className = 'strip';
+        const draw = () => {
+          main.innerHTML = '';
+          main.appendChild(photoNode(photos[cur].src, Object.assign({ fx: e.fx }, photos[cur]), e.w, mh));
+          [...strip.children].forEach((c, i) => c.classList.toggle('on', i === cur));
+        };
+        photos.forEach((p, i) => {
+          const c = document.createElement('button'); c.type = 'button'; c.className = 'th'; c.setAttribute('aria-label', `${i + 1}번째 사진`);
+          c.appendChild(photoNode(p.src, Object.assign({ fx: e.fx }, p), th, th));
+          c.onclick = () => { cur = i; draw(); c.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); };
+          strip.appendChild(c);
+        });
+        main.onclick = () => view(cur);
+        draw();
+        box.appendChild(main);
+        if (th) box.appendChild(strip);
+      }
+      n.appendChild(box);
     }
   }
 
@@ -624,18 +729,13 @@
       else if (e.radius) s.borderRadius = r;
       if (e.border) s.border = `${e.border}px solid ${col(e.borderColor, '#fff')}`;
       if (e.shadow) s.boxShadow = '0 6px 18px rgba(0,0,0,.22)';
+      if (e.fade) { // 가장자리가 바탕으로 스며들게
+        const g = e.fade === 'top' ? 'linear-gradient(to top,#000 55%,transparent)' : e.fade === 'both' ? 'linear-gradient(transparent,#000 22%,#000 72%,transparent)' : 'linear-gradient(#000 52%,transparent)';
+        s.webkitMaskImage = g; s.maskImage = g;
+      }
       if (e.src) {
-        const img = document.createElement('img');
-        img.src = e.src; img.alt = ''; img.loading = 'lazy'; img.draggable = false;
-        if (e.posX != null || e.posY != null) img.style.objectPosition = `${e.posX == null ? 50 : e.posX}% ${e.posY == null ? 50 : e.posY}%`;
-        if (e.fx === 'mono') img.style.filter = 'grayscale(1) contrast(1.08)';
-        else if (e.fx === 'film') img.style.filter = 'sepia(.28) saturate(.82) contrast(.94) brightness(1.04)';
-        else if (e.fx === 'duo' || e.fx === 'halftone') { // 어두운 곳은 테마색, 밝은 곳은 종이색으로 찍은 듯한 2도 인쇄
-          s.background = 'var(--theme0)';
-          img.style.filter = 'grayscale(1) contrast(1.15)';
-          img.style.mixBlendMode = 'screen';
-        }
-        n.appendChild(img);
+        const bw = 2 * (e.border || 0);
+        n.appendChild(photoNode(e.src, e, e.w - bw, e.h - bw));
         if (e.fx === 'halftone') { const dots = document.createElement('div'); dots.className = 'fx-dots'; n.appendChild(dots); }
       } else if (opt.editor) {
         n.innerHTML = '<div class="ph"><span style="font-size:20px">🖼</span>사진 넣기</div>';
@@ -745,6 +845,6 @@
 
   window.INV = {
     BASE_W, DRAFT_KEY, FONTS, STICKERS, WIDGETS, PATTERNS, TEXTURES, EDGES, TOKENS,
-    fillText, dateParts, stickerSvg, elNode, blockNode, applyStyle, renderPage, mount, toast,
+    fillText, dateParts, stickerSvg, photoNode, elNode, blockNode, applyStyle, renderPage, mount, toast,
   };
 })();
