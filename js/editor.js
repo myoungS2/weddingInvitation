@@ -80,6 +80,9 @@
     lace: { name: '버건디 레이스', theme: '#7b1522', bg: '#f3eadc', ink: '#3a2320', font: 'Gowun Batang', texture: 'paper' },
     locket: { name: '블루 로켓', theme: '#b3202c', bg: '#f4f1ea', ink: '#22324a', font: 'Nanum Myeongjo', texture: 'paper' },
     doodle: { name: '두들 파티', theme: '#e8509c', bg: '#fbf8ee', ink: '#1c1c1c', font: 'Gaegu', texture: 'paper' },
+    rose: { name: '로즈 포토', theme: '#d9537c', bg: '#fff5f6', ink: '#4a2a33', font: 'Gowun Dodum', texture: 'none' },
+    studio: { name: '모노 스튜디오', theme: '#2b2b2b', bg: '#f3f2ee', ink: '#2b2b2b', font: 'Noto Serif KR', texture: 'paper' },
+    cobalt: { name: '코발트 포토', theme: '#2747c9', bg: '#f6f4ee', ink: '#1d2440', font: 'Noto Sans KR', texture: 'none' },
     editorial: { name: '에디토리얼', theme: '#d3202a', bg: '#f1eee8', ink: '#151515', font: 'Noto Sans KR', texture: 'none' },
   };
   const T = (text, y, o) => Object.assign({ id: uid(), type: 'text', text, x: 30, y, w: 330, size: 15, align: 'center' }, o);
@@ -96,8 +99,11 @@
     lace: { calendar: Object.assign({ edge: 'scallop' }, LACE_BG), closing: LACE_BG },
     locket: { calendar: { bg: '#a8c4dc', pattern: 'pinstripe', patternColor: '#ffffff', edge: 'wave' }, closing: { bg: '#a8c4dc', pattern: 'pinstripe', patternColor: '#ffffff' } },
     editorial: { calendar: { tone: 'dark', edge: 'zigzag' }, closing: { bg: '#151515', tone: 'dark' } },
+    rose: { calendar: { tone: 'dark' }, closing: { tone: 'dark' } },
+    cobalt: { calendar: { tone: 'dark' }, closing: { tone: 'dark' } },
   };
-  const BLOCK_ORDER = { lace: ['intro', 'greeting', 'heartgallery', 'calendar', 'location', 'accounts', 'upload', 'closing'] };
+  const PHOTO_ORDER = ['intro', 'greeting', 'photobook', 'calendar', 'location', 'accounts', 'upload', 'closing'];
+  const BLOCK_ORDER = { lace: ['intro', 'greeting', 'heartgallery', 'calendar', 'location', 'accounts', 'upload', 'closing'], rose: PHOTO_ORDER, studio: PHOTO_ORDER, cobalt: PHOTO_ORDER };
 
   const BLOCKS = {
     blank: { name: '빈 블록', desc: '아무것도 없는 곳에 처음부터 꾸밉니다', make: () => ({ h: 400, els: [] }) },
@@ -150,6 +156,33 @@
         T('{예식장} {홀}', 690, { size: 18, color: '#1c1c1c' }),
         S('dhearts', 300, 640, 70, 70, { rot: 8 }),
       ] };
+      // 사진이 주인공인 디자인: 사진을 넣어야 완성됩니다
+      if (p === 'rose') return { h: 780, tone: 'dark', els: [
+        IMG(0, 0, 390, 540, { fade: 'bottom', posY: 30 }),
+        T('We are getting married', 396, { font: 'Cormorant Garamond', size: 17, color: '#fff3d6', ls: 3 }),
+        T('{신랑영문} & {신부영문}', 424, { font: 'Pinyon Script', size: 50, color: '#fff3d6', lh: 1.25, x: 16, w: 358, tshadow: 'soft', tshadowColor: '#9c2f55' }),
+        T('{날짜숫자}  {영문시간}', 566, { font: 'Cormorant Garamond', size: 20, ls: 2 }),
+        T('{예식장} {홀}', 602, { size: 14, ls: 1 }),
+        SH('rect', 194, 668, 1, 18, { fill: 'theme', opacity: 0.7 }),
+        T('신랑 {신랑}', 664, { size: 15, x: 40, w: 140, align: 'right' }),
+        T('신부 {신부}', 664, { size: 15, x: 210, w: 140, align: 'left' }),
+      ] };
+      if (p === 'studio') return { h: 760, els: [
+        T('THE WEDDING OF', 56, { font: 'Cormorant Garamond', size: 13, ls: 5 }),
+        T('{신랑영문}\n&\n{신부영문}', 86, { font: 'Bodoni Moda', size: 30, lh: 1.25, ls: 2 }),
+        IMG(60, 236, 270, 340, { fx: 'mono', border: 1, borderColor: '#2b2b2b' }),
+        SH('rect', 175, 606, 40, 1, { fill: 'theme' }),
+        T('{날짜숫자}  {영문시간}', 628, { font: 'Cormorant Garamond', size: 18, ls: 3 }),
+        T('{예식장} {홀}', 666, { size: 13, ls: 1 }),
+      ] };
+      if (p === 'cobalt') return { h: 780, els: [
+        IMG(0, 0, 390, 470, { fx: 'film' }),
+        SH('rect', 0, 470, 390, 310, { fill: 'theme' }),
+        T('{신랑영문}\n& {신부영문}', 500, { font: 'Yeseva One', size: 44, color: 'paper', lh: 1.1, align: 'left', x: 26, w: 340 }),
+        SH('rect', 28, 628, 334, 1, { fill: 'paper', opacity: 0.5 }),
+        T('{영문날짜}', 648, { font: 'Cormorant Garamond', size: 19, color: 'paper', align: 'left', x: 28, w: 334, ls: 1 }),
+        T('{시간}  ·  {예식장} {홀}', 686, { size: 13, color: 'paper', align: 'left', x: 28, w: 334 }),
+      ] };
       if (p === 'editorial') return { h: 760, bg: '#151515', tone: 'dark', els: [
         IMG(0, 150, 390, 500, { fx: 'mono' }),
         T('THE\nWEDDING', 34, { font: 'Anton', size: 96, color: 'main', lh: 0.98, align: 'left', x: 22, w: 360 }),
@@ -181,6 +214,10 @@
       S('tape', 236, 186, 72, 24, { rot: 9, opacity: 0.75 }),
       S('heart', 316, 150, 34, 31, { rot: 14 }),
       S('sparkle', 28, 548, 28, 28),
+    ] }) },
+    photobook: { name: '포토북', desc: '사진 여러 장을 넘겨 보는 사진첩 (장수 제한 없음)', make: () => ({ h: 640, els: [
+      ttl('우리의 순간들', 76),
+      W('photobook', 30, 140, 330, 450, { photos: [] }),
     ] }) },
     heartgallery: { name: '하트 갤러리', desc: '사진 열한 장을 하트 모양으로 모읍니다', make: () => ({ h: 500, els: [
       ttl('우리의 순간들', 76),
@@ -604,7 +641,134 @@
     if (!f || !cb) return;
     try { INV.toast('사진을 넣는 중…'); cb(await uploadImage(f)); } catch (err) { INV.toast(err.message || '사진을 넣지 못했습니다'); }
   });
-  function replaceImage(e) { pickImage((im) => { e.src = im.src; commit(); }); }
+  function replaceImage(e) { pickImage((im) => { e.src = im.src; ['posX', 'posY', 'zoom', 'turn', 'flip'].forEach((k) => delete e[k]); commit(); }); }
+  // 여러 장을 한꺼번에 골라 차례로 올립니다
+  function pickImages(cb) {
+    const input = h('input', { type: 'file', accept: 'image/*', multiple: true });
+    input.addEventListener('change', async () => {
+      const files = [...input.files], out = [];
+      for (let i = 0; i < files.length; i++) {
+        INV.toast(`사진을 넣는 중… (${i + 1}/${files.length})`);
+        try { out.push(await uploadImage(files[i])); } catch (err) { INV.toast(err.message || '넣지 못한 사진이 있습니다'); }
+      }
+      if (out.length) cb(out);
+    });
+    input.click();
+  }
+
+  /* ---------- 사진 자르기 · 회전 ---------- */
+  // o: 사진 정보({ src, posX, posY, zoom, turn, flip }), aw×ah: 지금 사진이 들어 있는 틀의 크기.
+  // 휴대폰 갤러리의 자르기처럼 사진 전체 위에서 틀의 변과 모서리를 끌어 자릅니다.
+  // lock이면 틀의 비율을 바꿀 수 없습니다(포토북처럼 칸 모양이 정해진 곳). done(비율)로 자른 모양의 가로÷세로를 알려 줍니다.
+  function openCrop(o, aw, ah, done, lock) {
+    const frameR = aw / ah;
+    let R = lock ? frameR : null; // 고정 비율. null이면 자유
+    let turn = +o.turn || 0, flip = !!o.flip, nat = null, nw = 0, nh = 0, s = 1;
+    let r = null; // 자를 영역 { x, y, w, h } — 돌리고 뒤집은 사진 기준 픽셀
+    const img = h('img', { src: o.src, alt: '', draggable: 'false' });
+    const rect = h('div', { class: 'croprect' }, ['nw', 'ne', 'sw', 'se', 'n', 's', 'w', 'e'].map((c) => h('i', { class: 'ch ' + c, 'data-c': c })));
+    const view = h('div', { class: 'cropview' }, img, rect);
+    const ratios = h('div', { class: 'row' });
+    const dims = () => {
+      nw = turn % 180 ? nat.h : nat.w; nh = turn % 180 ? nat.w : nat.h;
+      s = Math.min(Math.min(440, window.innerWidth - 84) / nw, Math.max(180, Math.min(460, window.innerHeight - 330)) / nh);
+    };
+    const minSide = () => Math.min(nw, nh) * 0.12;
+    // 비율 q로 가운데(cx, cy) 둘레에 잡을 수 있는 가장 큰 틀. 지금 틀보다 커지지 않게 limW를 줄 수 있습니다
+    const fit = (q, cx, cy, limW) => {
+      let w = Math.min(nw, nh * q, limW || Infinity), hh = w / q;
+      return { w, h: hh, x: clamp(cx - w / 2, 0, nw - w), y: clamp(cy - hh / 2, 0, nh - hh) };
+    };
+    const draw = () => {
+      const dw = nw * s, dh = nh * s, iw = turn % 180 ? dh : dw, ih = turn % 180 ? dw : dh;
+      view.style.width = dw + 'px'; view.style.height = dh + 'px';
+      Object.assign(img.style, { width: iw + 'px', height: ih + 'px', left: (dw - iw) / 2 + 'px', top: (dh - ih) / 2 + 'px', transform: `${flip ? 'scaleX(-1) ' : ''}rotate(${turn}deg)` });
+      Object.assign(rect.style, { left: r.x * s + 'px', top: r.y * s + 'px', width: r.w * s + 'px', height: r.h * s + 'px' });
+      rect.classList.toggle('fixed', R != null);
+    };
+    const drawRatios = () => {
+      ratios.innerHTML = '';
+      if (lock) return;
+      [['자유', null], ['처음 모양', frameR], ['1:1', 1], ['3:4', 3 / 4], ['4:3', 4 / 3], ['9:16', 9 / 16]].forEach(([label, q]) => {
+        ratios.append(chip(label, () => {
+          R = q;
+          if (q != null && nat) r = fit(q, r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h * q));
+          drawRatios(); draw();
+        }, (q == null ? R == null : R != null && Math.abs(R - q) < 0.001) ? 'on' : ''));
+      });
+    };
+    view.addEventListener('pointerdown', (ev) => {
+      if (!nat || !ev.target.closest('.croprect')) return;
+      ev.preventDefault();
+      const c = ev.target.dataset.c, st = Object.assign({}, r), sx = ev.clientX, sy = ev.clientY, mn = minSide();
+      const move = (m) => {
+        const dx = (m.clientX - sx) / s, dy = (m.clientY - sy) / s;
+        if (!c) { r.x = clamp(st.x + dx, 0, nw - r.w); r.y = clamp(st.y + dy, 0, nh - r.h); } else if (R == null) {
+          // 자유: 끄는 변만 움직입니다
+          let x0 = st.x, y0 = st.y, x1 = st.x + st.w, y1 = st.y + st.h;
+          if (c.includes('w')) x0 = clamp(st.x + dx, 0, x1 - mn);
+          if (c.includes('e')) x1 = clamp(x1 + dx, x0 + mn, nw);
+          if (c.includes('n')) y0 = clamp(st.y + dy, 0, y1 - mn);
+          if (c.includes('s')) y1 = clamp(y1 + dy, y0 + mn, nh);
+          r = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        } else if (c.length === 2) {
+          // 고정 비율: 맞은편 모서리를 잡아 두고 비율대로 크기를 바꿉니다
+          const gx = c.includes('w') ? -1 : 1, gy = c.includes('n') ? -1 : 1;
+          const ax = gx > 0 ? st.x : st.x + st.w, ay = gy > 0 ? st.y : st.y + st.h;
+          const lim = Math.min(gx > 0 ? nw - ax : ax, (gy > 0 ? nh - ay : ay) * R);
+          const w = clamp(Math.max(st.w + gx * dx, (st.h + gy * dy) * R), Math.min(mn, lim), lim);
+          r.w = w; r.h = w / R; r.x = gx > 0 ? ax : ax - w; r.y = gy > 0 ? ay : ay - r.h;
+        }
+        draw();
+      };
+      const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    });
+    const whole = () => { r = R == null ? { x: 0, y: 0, w: nw, h: nh } : fit(R, nw / 2, nh / 2); };
+    const wrap = h('div', { class: 'cropwrap' });
+    const close = () => wrap.remove();
+    const tool = (icon, label, fn) => h('button', { type: 'button', class: 'ctool', title: label, onclick: () => { if (nat) fn(); } }, h('b', { text: icon }), h('span', { text: label }));
+    wrap.append(h('div', { class: 'cropbox' },
+      h('div', { class: 'crophead' },
+        h('h3', { text: '사진 편집' }),
+        h('button', { class: 'ctext', text: '원본 복원', onclick: () => { if (!nat) return; turn = 0; flip = false; dims(); whole(); draw(); } }),
+        h('button', { class: 'ctext', text: '취소', onclick: close }),
+        h('button', { class: 'ctext go', text: '적용', onclick: () => {
+          if (!nat) return close();
+          const q = r.w / r.h, z = Math.min(nw, nh * q) / r.w, pos = (v, room) => (room > 0.5 ? Math.round((v / room) * 1000) / 10 : 50);
+          o.posX = pos(r.x, nw - r.w); o.posY = pos(r.y, nh - r.h);
+          if (z > 1.005) o.zoom = Math.round(z * 1000) / 1000; else delete o.zoom;
+          if (turn) o.turn = turn; else delete o.turn;
+          if (flip) o.flip = true; else delete o.flip;
+          close(); done(q);
+        } })),
+      h('div', { class: 'cropstage' }, view),
+      h('div', { class: 'croptools' },
+        tool('⇋', '좌우 뒤집기', () => { flip = !flip; r.x = nw - r.x - r.w; draw(); }),
+        tool('↺', '왼쪽으로 돌리기', () => { turn = (turn + 270) % 360; dims(); whole(); draw(); }),
+        tool('↻', '오른쪽으로 돌리기', () => { turn = (turn + 90) % 360; dims(); whole(); draw(); })),
+      ratios,
+      h('p', { class: 'hint', text: lock ? '틀을 끌어 옮기고 모서리를 끌어 크기를 바꿉니다. 이 칸은 모양이 정해져 있어 비율은 바뀌지 않습니다.' : '틀의 변이나 모서리를 끌어 자를 부분을 정합니다. 자른 모양대로 청첩장의 사진 모양도 바뀝니다.' })));
+    wrap.addEventListener('pointerdown', (ev) => { if (ev.target === wrap) close(); });
+    document.body.append(wrap);
+    drawRatios();
+    img.onload = () => {
+      nat = { w: img.naturalWidth, h: img.naturalHeight };
+      dims();
+      const w = Math.min(nw, nh * frameR) / Math.max(1, +o.zoom || 1), hh = w / frameR; // 지금 잘려 있는 영역에서 시작
+      r = { w, h: hh, x: ((o.posX == null ? 50 : +o.posX) / 100) * (nw - w), y: ((o.posY == null ? 50 : +o.posY) / 100) * (nh - hh) };
+      draw();
+    };
+  }
+  // 자른 모양에 맞춰 사진 요소의 크기를 바꿉니다: 넓이와 가운데 위치는 그대로 두고 가로세로 비율만 바뀝니다
+  function reshapeImage(e, q) {
+    const bw = 2 * (e.border || 0), iw = e.w - bw, ih = e.h - bw;
+    if (Math.abs(iw / ih - q) < 0.01) return;
+    const area = iw * ih, cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    let w = Math.min(BASE_W - bw, Math.sqrt(area * q)), hh = w / q;
+    e.w = Math.round(w + bw); e.h = Math.round(hh + bw);
+    e.x = Math.round(cx - e.w / 2); e.y = Math.round(cy - e.h / 2);
+  }
 
   /* ---------- 속성 패널: 입력 부품 ---------- */
   const put = (...nodes) => panel.append(...nodes.filter((n) => n != null)); // 조건부로 빠진 칸(null)은 건너뜁니다
@@ -730,7 +894,8 @@
         F('글자 그림자', pick(e, 'tshadow', [['', '없음'], ['offset', '겹 그림자 (복고풍 인쇄 느낌)'], ['soft', '부드러운 그림자']])),
         F('그림자 색', colr(e, 'tshadowColor', { none: '기본 (검정)', def: '#1a1a1a' })));
     } else if (e.type === 'image') {
-      put(h('div', { class: 'row' }, chip(e.src ? '사진 바꾸기' : '사진 넣기', () => replaceImage(e), 'on')),
+      put(h('div', { class: 'row' }, chip(e.src ? '사진 바꾸기' : '사진 넣기', () => replaceImage(e), 'on'),
+          e.src ? chip('편집', () => openCrop(e, e.w - 2 * (e.border || 0), e.h - 2 * (e.border || 0), (q) => { reshapeImage(e, q); commit(); })) : null),
         F('사진 모양', pick(e, 'mask', [['', '사각형'], ['arch', '아치'], ['oval', '타원'], ['heart', '하트']])),
         F('사진 효과', pick(e, 'fx', [['', '없음'], ['mono', '흑백'], ['film', '바랜 필름'], ['duo', '2도 인쇄 (테마색)'], ['halftone', '망점 인쇄 (테마색)']])),
         h('div', { class: 'g2' },
@@ -738,9 +903,7 @@
           F('테두리 두께', inp(e, 'border', { type: 'number', min: 0, max: 40, def: 0 }))),
         F('테두리 색', colr(e, 'borderColor', { def: '#ffffff' })),
         chk(e, 'shadow', '그림자'),
-        h('div', { class: 'g2' },
-          F('보이는 위치 (가로)', inp(e, 'posX', { type: 'range', min: 0, max: 100, def: 50 })),
-          F('보이는 위치 (세로)', inp(e, 'posY', { type: 'range', min: 0, max: 100, def: 50 }))));
+        F('가장자리 흐리게', pick(e, 'fade', [['', '없음'], ['bottom', '아래로 스며들기'], ['top', '위로 스며들기'], ['both', '위아래 모두']])));
     } else if (e.type === 'sticker') {
       put(F('모양', pick(e, 'kind', Object.keys(STICKERS).map((k) => [k, STICKERS[k].name]), { rerender: true })), F('색', colr(e, 'color', { def: '#b3262e' })), chk(e, 'shadow', '그림자'));
     } else if (e.type === 'emoji') {
@@ -752,8 +915,29 @@
           F('테두리 두께', inp(e, 'border', { type: 'number', min: 0, max: 40, def: 0 }))),
         F('테두리 색', colr(e, 'borderColor', { def: '#3b3331' })));
     } else if (e.type === 'widget') {
+      if (e.kind === 'photobook') {
+        e.photos = e.photos || [];
+        const many = e.photos.length > 1;
+        // 자르기 틀의 비율: 큰 사진형은 위쪽 큰 칸, 격자형은 한 칸
+        const frame = () => (e.mode === 'grid'
+          ? [(e.w - 8) / 2, (e.h - (e.photos.length > 6 ? 36 : 0) - 16) / 3]
+          : [e.w, e.h - (many ? 62 : 0)]);
+        put(F('보여 주는 방식', pick(e, 'mode', [['', '큰 사진 + 아래 작은 사진 줄'], ['grid', '격자 (6장씩 넘겨 보기)']], { rerender: true })),
+          F('사진 효과', pick(e, 'fx', [['', '없음'], ['mono', '흑백'], ['film', '바랜 필름']])),
+          h('div', { class: 'row' }, chip('＋ 사진 추가 (여러 장 선택)', () => pickImages((list) => { e.photos.push(...list.map((im) => ({ src: im.src }))); commit(); }), 'on')));
+        const box = h('div', { class: 'pbl' });
+        e.photos.forEach((ph, i) => {
+          const move = (d) => () => { const j = i + d; if (j < 0 || j >= e.photos.length) return; e.photos.splice(j, 0, e.photos.splice(i, 1)[0]); commit(); };
+          const th = h('div', { class: 'pbt' }); th.append(INV.photoNode(ph.src, ph, 56, 56));
+          box.append(h('div', { class: 'pbi' }, th, h('span', { class: 'n', text: `${i + 1}` }),
+            h('button', { text: '↑', title: '앞으로', onclick: move(-1) }), h('button', { text: '↓', title: '뒤로', onclick: move(1) }),
+            h('button', { text: '편집', onclick: () => { const [fw, fh] = frame(); openCrop(ph, fw, fh, () => commit(), true); } }),
+            h('button', { text: '✕', title: '빼기', onclick: () => { e.photos.splice(i, 1); commit(); } })));
+        });
+        put(box, h('p', { class: 'hint', text: e.photos.length ? `사진 ${e.photos.length}장. 장수 제한은 없습니다. 하객 화면에서는 사진을 누르면 크게 볼 수 있습니다.` : '사진을 추가하면 여기에 차례로 나타납니다.' }));
+      }
       if (['upload', 'addrcopy', 'share'].includes(e.kind)) put(F('버튼 문구', inp(e, 'label', { del: true, ph: '비우면 기본 문구' })));
-      if (e.kind !== 'countdown' && e.kind !== 'calendar') put(F('버튼 모양', pick(e, 'variant', [['', '채움'], ['outline', '테두리']])));
+      if (!['countdown', 'calendar', 'photobook'].includes(e.kind)) put(F('버튼 모양', pick(e, 'variant', [['', '채움'], ['outline', '테두리']])));
       put(F('색', colr(e, 'color', { none: '테마색', theme: false, def: D.style.theme })));
       if (e.kind === 'accounts') put(h('p', { class: 'hint', text: '계좌는 "예식 정보" 탭에서 입력합니다. 버튼을 누르면 계좌 목록이 열립니다.' }));
       if (e.kind === 'upload') put(h('p', { class: 'hint', text: '예식 시작 후 정해 둔 시간이 지나야 열립니다. 연결 주소는 "예식 정보" 탭에 있습니다.' }));
@@ -855,6 +1039,32 @@
     return [list, off];
   }
 
+  // 청첩장 주소로 가는 QR 코드: 종이 청첩장이나 식권, 안내물에 넣을 수 있게 그림으로 내려받습니다
+  let qrShape = 'square';
+  function qrBox(i) {
+    const url = (i.siteUrl || '').trim();
+    if (!/^https?:\/\/\S+$/.test(url)) return h('p', { class: 'hint', text: '청첩장을 올린 주소를 적으면 QR 코드가 만들어집니다. 주소가 바뀌면 QR 코드도 다시 받아야 합니다.' });
+    let svg;
+    try { svg = QR.svg(url, { shape: qrShape }); } catch (err) { return h('p', { class: 'hint', text: err.message }); }
+    const pv = h('div', { class: 'qrpv' }); pv.innerHTML = svg;
+    const save = (blob, ext) => { const a = h('a', { href: URL.createObjectURL(blob), download: `청첩장-QR-${qrShape === 'heart' ? '하트' : '사각형'}.${ext}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+    const png = () => {
+      const img = new Image(), src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      img.onload = () => {
+        const c = h('canvas', { width: 1200, height: 1200 }), cx = c.getContext('2d');
+        cx.imageSmoothingEnabled = false; cx.drawImage(img, 0, 0, 1200, 1200);
+        URL.revokeObjectURL(src);
+        c.toBlob((b) => save(b, 'png'), 'image/png');
+      };
+      img.src = src;
+    };
+    const mode = (k, label) => chip(label, () => { qrShape = k; renderPanel(); }, qrShape === k ? 'on' : '');
+    return h('div', {},
+      h('div', { class: 'row' }, mode('square', '사각형'), mode('heart', '하트')), pv,
+      h('div', { class: 'row' }, chip('PNG로 받기', png), chip('SVG로 받기', () => save(new Blob([svg], { type: 'image/svg+xml' }), 'svg'))),
+      h('p', { class: 'hint', text: '인쇄하기 전에 휴대폰 카메라로 한 번 찍어 주소가 맞게 열리는지 확인해 주세요.' }));
+  }
+
   function panelInfo() {
     const i = D.info, venueInput = inp(i, 'venueName');
     put(sec('신랑 · 신부'),
@@ -889,6 +1099,9 @@
       F('업로드 서버 주소 (Apps Script)', inp(i, 'uploadUrl', { type: 'url', ph: 'https://script.google.com/macros/s/…/exec' })),
       F('예식 시작 후 몇 분 뒤에 열까요', inp(i, 'unlockAfterMinutes', { type: 'number', min: 0, max: 600, def: 10 })),
       h('p', { class: 'hint', text: 'apps-script/Code.gs의 예식 시각도 같은 값으로 맞춰야 합니다. 연결 방법은 README에 있습니다.' }),
+      sec('QR 코드'),
+      F('청첩장 주소', inp(i, 'siteUrl', { type: 'url', ph: 'https://…' })),
+      qrBox(i),
       sec('처음부터'),
       h('div', { class: 'row' }, chip('시작 단계 다시 하기', () => openWizard(D.info), 'danger')));
   }
