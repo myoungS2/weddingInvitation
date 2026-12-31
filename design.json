@@ -1,0 +1,582 @@
+{
+ "version": 1,
+ "preset": "lace",
+ "info": {
+  "groomKo": "김신랑",
+  "groomEn": "Sinrang",
+  "brideKo": "이신부",
+  "brideEn": "Sinbu",
+  "date": "2027-10-09T12:30",
+  "venueName": "샘플 웨딩홀",
+  "venueHall": "3층 그랜드홀",
+  "address": "서울 중구 세종대로 110",
+  "mapQuery": "",
+  "accounts": [
+   {
+    "side": "신랑 측",
+    "list": [
+     {
+      "who": "신랑",
+      "name": "김신랑",
+      "bank": "",
+      "number": ""
+     }
+    ]
+   },
+   {
+    "side": "신부 측",
+    "list": [
+     {
+      "who": "신부",
+      "name": "이신부",
+      "bank": "",
+      "number": ""
+     }
+    ]
+   }
+  ],
+  "uploadUrl": "",
+  "unlockAfterMinutes": 10
+ },
+ "style": {
+  "theme": "#7b1522",
+  "bg": "#f3eadc",
+  "ink": "#3a2320",
+  "font": "Gowun Batang",
+  "size": 15,
+  "texture": "paper"
+ },
+ "blocks": [
+  {
+   "h": 760,
+   "edge": "scallop",
+   "els": [
+    {
+     "id": "rkplxw5",
+     "type": "shape",
+     "kind": "scallop",
+     "x": 40,
+     "y": 72,
+     "w": 310,
+     "h": 566,
+     "fill": "theme"
+    },
+    {
+     "id": "d1lfzuu",
+     "type": "image",
+     "src": "",
+     "x": 118,
+     "y": 128,
+     "w": 154,
+     "h": 142,
+     "mask": "heart",
+     "fx": "duo"
+    },
+    {
+     "id": "fi6hetq",
+     "type": "text",
+     "text": "{신랑영문} & {신부영문}",
+     "x": 56,
+     "y": 290,
+     "w": 278,
+     "size": 38,
+     "align": "center",
+     "font": "Pinyon Script",
+     "color": "main",
+     "lh": 1.3
+    },
+    {
+     "id": "ay2z63n",
+     "type": "text",
+     "text": "저희 두 사람의 결혼식에 초대합니다",
+     "x": 30,
+     "y": 358,
+     "w": 330,
+     "size": 13,
+     "align": "center",
+     "color": "main",
+     "ls": 1
+    },
+    {
+     "id": "dtos832",
+     "type": "sticker",
+     "kind": "flourish",
+     "x": 120,
+     "y": 396,
+     "w": 150,
+     "h": 25,
+     "color": "main"
+    },
+    {
+     "id": "qgvvsw3",
+     "type": "text",
+     "text": "{날짜} {요일}\n{시간}",
+     "x": 30,
+     "y": 440,
+     "w": 330,
+     "size": 15,
+     "align": "center",
+     "color": "#3a2320",
+     "lh": 1.8
+    },
+    {
+     "id": "6mtok5i",
+     "type": "text",
+     "text": "{예식장} {홀}",
+     "x": 30,
+     "y": 508,
+     "w": 330,
+     "size": 13,
+     "align": "center",
+     "color": "#3a2320"
+    },
+    {
+     "id": "5obtdgx",
+     "type": "sticker",
+     "kind": "waxheart",
+     "x": 143,
+     "y": 560,
+     "w": 104,
+     "h": 106,
+     "color": "theme",
+     "shadow": true
+    }
+   ],
+   "tone": "dark",
+   "pattern": "lace",
+   "patternColor": "paper",
+   "patternOpacity": "0.2",
+   "id": "1fq2fb2",
+   "name": "인트로"
+  },
+  {
+   "h": 580,
+   "els": [
+    {
+     "id": "e58imn2",
+     "type": "sticker",
+     "kind": "flourish",
+     "x": 120,
+     "y": 56,
+     "w": 150,
+     "h": 25,
+     "color": "theme"
+    },
+    {
+     "id": "y34ijz5",
+     "type": "text",
+     "text": "소중한 분들을 초대합니다",
+     "x": 30,
+     "y": 96,
+     "w": 330,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "id": "uhhksoa",
+     "type": "sticker",
+     "kind": "sprig",
+     "x": 182,
+     "y": 152,
+     "w": 26,
+     "h": 52,
+     "color": "theme"
+    },
+    {
+     "id": "k89zvjz",
+     "type": "text",
+     "text": "서로 다른 길을 걸어온 두 사람이\n이제 같은 길을 함께 걸으려 합니다.\n\n귀한 걸음 하시어\n저희의 시작을 축복해 주시면\n더없는 기쁨으로 간직하겠습니다.",
+     "x": 30,
+     "y": 226,
+     "w": 330,
+     "size": 15,
+     "align": "center",
+     "lh": 2
+    },
+    {
+     "id": "im7e7ue",
+     "type": "text",
+     "text": "○○○ · ○○○의 아들  {신랑}\n○○○ · ○○○의 딸  {신부}",
+     "x": 30,
+     "y": 464,
+     "w": 330,
+     "size": 16,
+     "align": "center",
+     "lh": 2
+    }
+   ],
+   "id": "anvuo1d",
+   "name": "인사말"
+  },
+  {
+   "h": 500,
+   "els": [
+    {
+     "id": "ks4zv9m",
+     "type": "text",
+     "text": "우리의 순간들",
+     "x": 30,
+     "y": 76,
+     "w": 330,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "id": "n9r9521",
+     "type": "image",
+     "src": "",
+     "x": 102,
+     "y": 150,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "lstrfny",
+     "type": "image",
+     "src": "",
+     "x": 226,
+     "y": 150,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "g97zdet",
+     "type": "image",
+     "src": "",
+     "x": 40,
+     "y": 212,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "xwm3zwl",
+     "type": "image",
+     "src": "",
+     "x": 102,
+     "y": 212,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "6fnq38a",
+     "type": "image",
+     "src": "",
+     "x": 164,
+     "y": 212,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "aasilz8",
+     "type": "image",
+     "src": "",
+     "x": 226,
+     "y": 212,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "oylzmak",
+     "type": "image",
+     "src": "",
+     "x": 288,
+     "y": 212,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "h2spy5s",
+     "type": "image",
+     "src": "",
+     "x": 102,
+     "y": 274,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "dntwl61",
+     "type": "image",
+     "src": "",
+     "x": 164,
+     "y": 274,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "r5y02c6",
+     "type": "image",
+     "src": "",
+     "x": 226,
+     "y": 274,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "kvnlsyc",
+     "type": "image",
+     "src": "",
+     "x": 164,
+     "y": 336,
+     "w": 62,
+     "h": 62
+    },
+    {
+     "id": "y268o1v",
+     "type": "sticker",
+     "kind": "linebow",
+     "x": 160,
+     "y": 408,
+     "w": 70,
+     "h": 56,
+     "color": "theme"
+    }
+   ],
+   "id": "azc2uau",
+   "name": "하트 갤러리"
+  },
+  {
+   "h": 600,
+   "els": [
+    {
+     "id": "up70xvo",
+     "type": "text",
+     "text": "{날짜} {요일} {시간}",
+     "x": 30,
+     "y": 94,
+     "w": 330,
+     "size": 17,
+     "align": "center"
+    },
+    {
+     "id": "52a22kb",
+     "type": "widget",
+     "kind": "calendar",
+     "x": 50,
+     "y": 150,
+     "w": 290,
+     "h": 260
+    },
+    {
+     "id": "iyvynep",
+     "type": "widget",
+     "kind": "countdown",
+     "x": 55,
+     "y": 440,
+     "w": 280,
+     "h": 72
+    },
+    {
+     "id": "k4p9bz2",
+     "type": "text",
+     "text": "{신랑} ♥ {신부}의 결혼식  {디데이}",
+     "x": 30,
+     "y": 530,
+     "w": 330,
+     "size": 14,
+     "align": "center"
+    }
+   ],
+   "id": "9hqus80",
+   "name": "캘린더",
+   "edge": "scallop",
+   "tone": "dark",
+   "pattern": "lace",
+   "patternColor": "paper",
+   "patternOpacity": "0.2"
+  },
+  {
+   "h": 400,
+   "els": [
+    {
+     "id": "lf62p5g",
+     "type": "text",
+     "text": "오시는 길",
+     "x": 30,
+     "y": 92,
+     "w": 330,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "id": "xdbfm4s",
+     "type": "text",
+     "text": "{예식장} {홀}",
+     "x": 30,
+     "y": 156,
+     "w": 330,
+     "size": 17,
+     "align": "center",
+     "weight": 700
+    },
+    {
+     "id": "2e5tzyv",
+     "type": "text",
+     "text": "{주소}",
+     "x": 30,
+     "y": 190,
+     "w": 330,
+     "size": 14,
+     "align": "center"
+    },
+    {
+     "id": "6l7qb19",
+     "type": "widget",
+     "kind": "map",
+     "x": 30,
+     "y": 250,
+     "w": 330,
+     "h": 48
+    },
+    {
+     "id": "d0at7yt",
+     "type": "widget",
+     "kind": "addrcopy",
+     "x": 120,
+     "y": 314,
+     "w": 150,
+     "h": 40,
+     "variant": "outline"
+    }
+   ],
+   "id": "v2uzpzq",
+   "name": "오시는 길"
+  },
+  {
+   "h": 350,
+   "els": [
+    {
+     "id": "1932tc2",
+     "type": "text",
+     "text": "마음 전하실 곳",
+     "x": 30,
+     "y": 92,
+     "w": 330,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "id": "wyuaccn",
+     "type": "text",
+     "text": "참석이 어려우신 분들을 위해\n계좌번호를 기재하였습니다.\n너그러운 마음으로 양해 부탁드립니다.",
+     "x": 30,
+     "y": 148,
+     "w": 330,
+     "size": 14,
+     "align": "center",
+     "lh": 1.9
+    },
+    {
+     "id": "be9cbxo",
+     "type": "widget",
+     "kind": "accounts",
+     "x": 40,
+     "y": 254,
+     "w": 310,
+     "h": 52
+    }
+   ],
+   "id": "0k8hilo",
+   "name": "마음 전하실 곳"
+  },
+  {
+   "h": 360,
+   "els": [
+    {
+     "id": "hbqm1lv",
+     "type": "text",
+     "text": "오늘의 사진을 나눠주세요",
+     "x": 30,
+     "y": 92,
+     "w": 330,
+     "size": 20,
+     "align": "center"
+    },
+    {
+     "id": "5j12ie4",
+     "type": "text",
+     "text": "예식이 시작되면 하객분들이 찍은 사진을\n신랑·신부에게 보내실 수 있어요.",
+     "x": 30,
+     "y": 150,
+     "w": 330,
+     "size": 14,
+     "align": "center",
+     "lh": 1.9
+    },
+    {
+     "id": "7hjelcp",
+     "type": "widget",
+     "kind": "upload",
+     "x": 70,
+     "y": 244,
+     "w": 250,
+     "h": 56
+    },
+    {
+     "id": "792csjh",
+     "type": "sticker",
+     "kind": "sparkle",
+     "x": 322,
+     "y": 228,
+     "w": 24,
+     "h": 24,
+     "color": "theme"
+    }
+   ],
+   "id": "ztiny02",
+   "name": "하객 사진 올리기"
+  },
+  {
+   "h": 330,
+   "els": [
+    {
+     "id": "v4m8hev",
+     "type": "sticker",
+     "kind": "flourish",
+     "x": 120,
+     "y": 60,
+     "w": 150,
+     "h": 25,
+     "color": "theme"
+    },
+    {
+     "id": "u6dkz3k",
+     "type": "text",
+     "text": "축하해 주셔서 감사합니다.\n서로 아끼고 존중하며 예쁘게 살겠습니다.",
+     "x": 30,
+     "y": 106,
+     "w": 330,
+     "size": 15,
+     "align": "center",
+     "lh": 1.9
+    },
+    {
+     "id": "mwmdorp",
+     "type": "text",
+     "text": "{신랑} · {신부} 드림",
+     "x": 30,
+     "y": 196,
+     "w": 330,
+     "size": 16,
+     "align": "center"
+    },
+    {
+     "id": "lxcnp80",
+     "type": "widget",
+     "kind": "share",
+     "x": 110,
+     "y": 252,
+     "w": 170,
+     "h": 40,
+     "variant": "outline"
+    }
+   ],
+   "id": "fdvvekx",
+   "name": "맺음말",
+   "tone": "dark",
+   "pattern": "lace",
+   "patternColor": "paper",
+   "patternOpacity": "0.2"
+  }
+ ],
+ "savedAt": "2026-12-31T12:50:42.788Z"
+}
