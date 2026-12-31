@@ -149,6 +149,7 @@
 .inv-prev .st.err{background:#c0564f;}
 .inv-prog{margin-top:12px;height:10px;border-radius:6px;background:#eee;overflow:hidden;}
 .inv-prog i{display:block;height:100%;width:0;background:var(--theme);transition:width .3s;}
+.inv-from{display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:11px 12px;border:1px solid #ddd;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:inherit;}
 .inv-note{font-size:12px;color:#888;text-align:center;margin-top:10px;line-height:1.6;}
 
 .inv-toast{

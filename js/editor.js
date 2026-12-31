@@ -622,11 +622,9 @@
   async function uploadImage(file) {
     const { blob, w, h: hh } = await shrink(file);
     try {
-      const r = await fetch('api/upload?name=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'X-Inv': '1', 'Content-Type': blob.type }, body: blob });
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error);
-      return { src: j.path, w, h: hh };
+      return { src: await INV.backend.uploadImage(blob, file.name), w, h: hh };
     } catch (err) {
+      if (INV.backend.hosted) throw err;
       // 로컬 서버 없이 열었을 때: 사진을 design.json 안에 직접 담습니다
       const src = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
       INV.toast('로컬 서버가 없어 사진을 파일로 저장하지 못했습니다');
@@ -940,7 +938,9 @@
       if (!['countdown', 'calendar', 'photobook'].includes(e.kind)) put(F('버튼 모양', pick(e, 'variant', [['', '채움'], ['outline', '테두리']])));
       put(F('색', colr(e, 'color', { none: '테마색', theme: false, def: D.style.theme })));
       if (e.kind === 'accounts') put(h('p', { class: 'hint', text: '계좌는 "예식 정보" 탭에서 입력합니다. 버튼을 누르면 계좌 목록이 열립니다.' }));
-      if (e.kind === 'upload') put(h('p', { class: 'hint', text: '예식 시작 후 정해 둔 시간이 지나야 열립니다. 연결 주소는 "예식 정보" 탭에 있습니다.' }));
+      if (e.kind === 'upload') put(
+        F('예식이 시작되면', pick(e, 'lift', [['', '이 블록을 위로 올리기 (첫 블록 바로 아래)'], ['off', '원래 자리에 두기']])),
+        h('p', { class: 'hint', text: '사진 올리기는 예식이 시작되어야 열립니다. 그때부터 하객 화면에서는 이 블록이 위쪽에 보입니다. 주소 뒤에 ?test=1을 붙이면 미리 볼 수 있습니다.' }));
     }
 
     put(sec('배치'),
@@ -1024,7 +1024,7 @@
       timer = setTimeout(async () => {
         const my = ++seq;
         let r;
-        try { r = await (await fetch('api/venues?q=' + encodeURIComponent(q))).json(); } catch (e) { return; }
+        try { r = await INV.backend.venues(q); } catch (e) { return; }
         if (my !== seq || input.value.trim() !== q) return; // 그 사이 더 쳤다
         off.hidden = r.enabled !== false;
         if (r.enabled === false) { list.hidden = true; return; }
@@ -1096,9 +1096,9 @@
     put(h('div', { class: 'row' }, chip('＋ 구분 추가', () => { i.accounts.push({ side: '', list: [{ who: '', name: '', bank: '', number: '' }] }); commit(); })),
       h('p', { class: 'hint', text: '계좌번호가 비어 있는 항목은 하객 화면에 보이지 않습니다.' }),
       sec('하객 사진 올리기'),
-      F('업로드 서버 주소 (Apps Script)', inp(i, 'uploadUrl', { type: 'url', ph: 'https://script.google.com/macros/s/…/exec' })),
-      F('예식 시작 후 몇 분 뒤에 열까요', inp(i, 'unlockAfterMinutes', { type: 'number', min: 0, max: 600, def: 10 })),
-      h('p', { class: 'hint', text: 'apps-script/Code.gs의 예식 시각도 같은 값으로 맞춰야 합니다. 연결 방법은 README에 있습니다.' }),
+      INV.backend.hosted ? null : F('업로드 서버 주소 (Apps Script)', inp(i, 'uploadUrl', { type: 'url', ph: 'https://script.google.com/macros/s/…/exec' })),
+      INV.backend.hosted ? null : F('예식 시작 후 몇 분 뒤에 열까요 (0이면 시작하자마자)', inp(i, 'unlockAfterMinutes', { type: 'number', min: 0, max: 600, def: 0 })),
+      h('p', { class: 'hint', text: INV.backend.hosted ? '예식이 시작되면 열리고, 30일 동안 받습니다. 받은 사진은 두 분만 볼 수 있습니다.' : 'apps-script/Code.gs의 예식 시각도 같은 값으로 맞춰야 합니다. 연결 방법은 README에 있습니다.' }),
       sec('QR 코드'),
       F('청첩장 주소', inp(i, 'siteUrl', { type: 'url', ph: 'https://…' })),
       qrBox(i),
@@ -1206,7 +1206,7 @@
         { side: '신부 측', list: [{ who: '신부', name: info.brideKo, bank: '', number: '' }] },
       ];
       info.uploadUrl = info.uploadUrl || '';
-      if (info.unlockAfterMinutes == null) info.unlockAfterMinutes = 10;
+      if (info.unlockAfterMinutes == null) info.unlockAfterMinutes = 0;
       const had = !!D; // 꾸미던 것이 있으면 기록을 남겨 실행취소로 되돌릴 수 있게 합니다
       D = makeDesign(info, preset);
       wizard.hidden = true;
@@ -1227,13 +1227,12 @@
     D.savedAt = new Date().toISOString();
     const body = JSON.stringify(D);
     try {
-      const r = await fetch('api/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Inv': '1' }, body });
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error);
+      await INV.backend.saveDesign(body);
       dirty = false;
       saveDraft(); status();
       INV.toast('저장했습니다');
     } catch (err) {
+      if (INV.backend.hosted) { INV.toast((err && err.message) || '저장하지 못했습니다'); return; }
       // 로컬 서버가 없으면 파일로 내려받아 직접 넣을 수 있게 합니다
       const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(D, null, 1)], { type: 'application/json' })), download: 'design.json' });
       a.click();
@@ -1241,7 +1240,7 @@
     }
   }
   $('#save').addEventListener('click', save);
-  $('#preview').addEventListener('click', () => { saveDraft(); window.open('index.html?draft=1', '_blank'); });
+  $('#preview').addEventListener('click', () => { saveDraft(); window.open(INV.backend.previewUrl, '_blank'); });
   $('#undo').addEventListener('click', () => travel(-1));
   $('#redo').addEventListener('click', () => travel(1));
 
@@ -1266,7 +1265,7 @@
   /* ---------- 시작 ---------- */
   async function init() {
     let saved = null, draft = null;
-    try { const r = await fetch('design.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) saved = await r.json(); } catch (e) { /* 아직 없음 */ }
+    try { saved = await INV.backend.loadDesign(); } catch (e) { /* 아직 없음 */ }
     try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch (e) { /* 없음 */ }
     if (draft && draft.dirty && draft.design && Array.isArray(draft.design.blocks)) {
       D = draft.design; dirty = true;

@@ -13,15 +13,15 @@ const FOLDER_ID = '여기에_폴더_ID를_넣으세요';
 // ✏️ 2) 예식 시작 시각 (index.html의 CONFIG.ceremony와 동일하게)
 const CEREMONY_TIME = '2026-10-24T13:00:00+09:00';
 
-// ✏️ 3) 예식 시작 후 몇 분 뒤부터 업로드를 허용할지
-const UNLOCK_AFTER_MINUTES = 10;
+// ✏️ 3) 예식 시작 후 몇 분 뒤부터 업로드를 허용할지 (0이면 예식이 시작되자마자)
+const UNLOCK_AFTER_MINUTES = 0;
 
 // 파일 1장당 최대 크기 (MB)
 const MAX_FILE_MB = 20;
 
 function doPost(e) {
   try {
-    // 시간 잠금: 예식 +10분 전에는 서버에서도 거절
+    // 시간 잠금: 예식이 시작되기 전에는 서버에서도 거절
     // (브라우저 시계는 조작할 수 있으므로 서버에서 한 번 더 확인)
     const unlockAt = new Date(new Date(CEREMONY_TIME).getTime() + UNLOCK_AFTER_MINUTES * 60 * 1000);
     if (new Date() < unlockAt) {

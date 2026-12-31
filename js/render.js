@@ -5,7 +5,45 @@
   'use strict';
 
   const BASE_W = 390; // 캔버스 기준 폭. 하객 화면에서는 이 폭을 폰 폭에 맞춰 통째로 확대·축소합니다.
-  const DRAFT_KEY = 'inv-draft';
+  const DRAFT_KEY = (window.INV_BACKEND && window.INV_BACKEND.draftKey) || 'inv-draft'; // 저장 전 편집 내용을 브라우저에 임시로 두는 이름
+
+  /* ---------- 서버와 주고받는 곳 ----------
+     기본값은 이 폴더를 그대로 쓰는 방식입니다 (tools/serve.py + design.json + Apps Script).
+     다른 서버에 얹을 때는 이 파일보다 먼저 window.INV_BACKEND 에 같은 이름의 함수를 정의해 두면 그쪽을 씁니다. */
+  const blobToBase64 = (blob) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(new Error('사진을 읽지 못했습니다'));
+    r.readAsDataURL(blob);
+  });
+  const backend = Object.assign({
+    hosted: false,                    // true면 편집기가 로컬 전용 안내(파일로 내려받기, Apps Script 주소 칸)를 숨깁니다
+    previewUrl: 'index.html?draft=1', // 편집기 "미리보기"가 여는 주소
+    async loadDesign() {
+      const r = await fetch('design.json?v=' + Date.now(), { cache: 'no-store' });
+      return r.ok ? r.json() : null;
+    },
+    async saveDesign(body) {          // body: design을 JSON 문자열로 바꾼 것
+      const r = await fetch('api/save', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Inv': '1' }, body });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+    },
+    async uploadImage(blob, name) {   // 편집기에서 넣는 사진 → 저장된 주소
+      const r = await fetch('api/upload?name=' + encodeURIComponent(name), { method: 'POST', headers: { 'X-Inv': '1', 'Content-Type': blob.type }, body: blob });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error);
+      return j.path;
+    },
+    async venues(q) { return (await fetch('api/venues?q=' + encodeURIComponent(q))).json(); },
+    async guestUpload(blob, name, from, info) { // 하객이 보내는 사진 한 장
+      if (!info.uploadUrl || !/^https:\/\//.test(info.uploadUrl)) throw new Error('아직 업로드 서버가 연결되지 않았어요');
+      const filename = (from ? from.replace(/[\\/:*?"<>|]/g, '_') + '_' : '') + name;
+      // Content-Type을 지정하지 않아 CORS 사전요청(preflight)을 피합니다
+      const res = await fetch(info.uploadUrl, { method: 'POST', body: JSON.stringify({ filename, mimeType: blob.type, data: await blobToBase64(blob) }) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.message || out.error || '전송에 실패했어요');
+    },
+  }, window.INV_BACKEND);
 
   const FONTS = [
     ['', '기본 글꼴'],
@@ -387,13 +425,9 @@
   }
 
   /* ---------- 하객 사진 업로드 ---------- */
+  // 2MB가 넘는 사진은 긴 변 2048px JPEG로 줄여 보냅니다 (다시 그리면서 위치 정보 같은 부가 정보도 빠집니다)
   function shrinkForUpload(file) {
-    const raw = () => new Promise((res) => {
-      const r = new FileReader();
-      r.onload = (e) => res({ base64: e.target.result.split(',')[1], mime: file.type });
-      r.readAsDataURL(file);
-    });
-    if (file.size < 2 * 1024 * 1024) return raw(); // 2MB 미만은 원본 그대로
+    if (file.size < 2 * 1024 * 1024 && /^image\/(jpeg|png|webp)$/.test(file.type)) return Promise.resolve(file);
     return new Promise((res) => {
       const img = new Image(), url = URL.createObjectURL(file);
       img.onload = () => {
@@ -402,19 +436,26 @@
         c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
-        res({ base64: c.toDataURL('image/jpeg', 0.85).split(',')[1], mime: 'image/jpeg' });
+        c.toBlob((blob) => res(blob || file), 'image/jpeg', 0.85);
       };
-      img.onerror = () => { URL.revokeObjectURL(url); raw().then(res); };
+      img.onerror = () => { URL.revokeObjectURL(url); res(file); };
       img.src = url;
     });
+  }
+  // 예식이 시작됐고 아직 사진을 받는 기간(30일)인지
+  const UPLOAD_DAYS = 30;
+  const testMode = () => new URLSearchParams(location.search).get('test') === '1'; // 주소 뒤 ?test=1 → 예식이 시작된 것처럼 보여 줍니다
+  function uploadWindow(info) {
+    const start = ceremonyDate(info || {});
+    if (!start) return null;
+    return { start, end: new Date(start.getTime() + UPLOAD_DAYS * 864e5) };
   }
   function openUploadSheet(d) {
     const info = d.info || {};
     const start = ceremonyDate(info);
-    const after = info.unlockAfterMinutes == null ? 10 : +info.unlockAfterMinutes;
+    const after = +info.unlockAfterMinutes || 0; // 따로 정하지 않으면 예식이 시작되는 시각에 열립니다
     const unlock = start ? new Date(start.getTime() + after * 6e4) : null;
-    const testMode = new URLSearchParams(location.search).get('test') === '1'; // 주소 뒤 ?test=1 → 화면 잠금 해제
-    const isOpen = () => testMode || (unlock && new Date() >= unlock);
+    const isOpen = () => testMode() || (unlock && new Date() >= unlock);
 
     openSheet('사진 보내기', (sheet) => {
       const body = document.createElement('div');
@@ -425,7 +466,7 @@
         body.dataset.started = '1';
         if (isOpen()) return renderOpen();
         const now = new Date();
-        let msg = `예식이 시작되고 ${after}분 뒤에<br>사진 업로드가 열려요!`, cnt = '';
+        let msg = after ? `예식이 시작되고 ${after}분 뒤에<br>사진 업로드가 열려요!` : '예식이 시작되면<br>사진 업로드가 열려요!', cnt = '';
         if (start && now >= start) {
           const remain = Math.ceil((unlock - now) / 1000);
           msg = '조금만 기다려 주세요!<br>곧 업로드가 열립니다';
@@ -440,9 +481,10 @@
           '<div class="inv-drop">여기를 눌러 사진을 골라주세요<br><small>(여러 장 선택 가능 · 한 번에 20장)</small></div>' +
           '<input type="file" accept="image/*" multiple hidden>' +
           '<div class="inv-prev"></div><div class="inv-prog" hidden><i></i></div>' +
+          '<input class="inv-from" type="text" maxlength="20" placeholder="보내는 분 이름 (선택)">' +
           '<button class="inv-btn big" disabled>사진 보내기</button>' +
           '<p class="inv-note">올려주신 사진은 신랑·신부에게 소중히 전달됩니다.</p>';
-        const drop = body.querySelector('.inv-drop'), input = body.querySelector('input');
+        const drop = body.querySelector('.inv-drop'), input = body.querySelector('input[type=file]'), from = body.querySelector('.inv-from');
         const grid = body.querySelector('.inv-prev'), prog = body.querySelector('.inv-prog'), bar = prog.firstChild;
         const send = body.querySelector('.inv-btn.big');
         let files = [];
@@ -479,25 +521,20 @@
         input.onchange = () => { add(input.files); input.value = ''; };
 
         send.onclick = async () => {
-          if (!info.uploadUrl || !/^https:\/\//.test(info.uploadUrl)) { toast('아직 업로드 서버가 연결되지 않았어요'); return; }
           const targets = files.filter((it) => it.status === 'ready');
           if (!targets.length) return;
           prog.hidden = false;
-          let done = 0, failed = 0;
+          let done = 0, failed = 0, why = '';
           for (const it of targets) {
             it.status = 'uploading'; draw(); send.disabled = true;
             try {
-              const { base64, mime } = await shrinkForUpload(it.file);
-              // Content-Type을 지정하지 않아 CORS 사전요청(preflight)을 피합니다
-              const res = await fetch(info.uploadUrl, { method: 'POST', body: JSON.stringify({ filename: it.file.name, mimeType: mime, data: base64 }) });
-              const out = await res.json();
-              if (!out.ok) throw new Error(out.error || 'upload failed');
+              await backend.guestUpload(await shrinkForUpload(it.file), it.file.name, from.value.trim(), info);
               it.status = 'done'; done++;
-            } catch (err) { console.error(err); it.status = 'error'; failed++; }
+            } catch (err) { console.error(err); it.status = 'error'; failed++; why = why || (err && err.message) || ''; }
             bar.style.width = Math.round(((done + failed) / targets.length) * 100) + '%';
           }
           if (failed) {
-            toast(`${done}장 성공, ${failed}장 실패했어요. 다시 시도해 주세요`);
+            toast(done ? `${done}장 성공, ${failed}장 실패했어요. 다시 시도해 주세요` : why || '보내지 못했어요. 다시 시도해 주세요');
             files.forEach((it) => { if (it.status === 'error') it.status = 'ready'; });
           } else toast(`사진 ${done}장을 보냈어요!`);
           draw();
@@ -821,11 +858,19 @@
     if (new URLSearchParams(location.search).get('draft') === '1') { // 편집기의 "미리보기"
       try { const dr = JSON.parse(localStorage.getItem(DRAFT_KEY)); if (dr && dr.design) return dr.design; } catch (e) { /* 저장본으로 */ }
     }
-    try {
-      const r = await fetch('design.json?v=' + Date.now(), { cache: 'no-store' });
-      if (r.ok) return await r.json();
-    } catch (e) { /* 아래에서 안내 */ }
+    try { return await backend.loadDesign(); } catch (e) { /* 아래에서 안내 */ }
     return null;
+  }
+  // 예식이 시작되면 "하객 사진 올리기"가 든 블록을 첫 블록 바로 아래로 올려 그립니다.
+  // 저장된 순서는 바꾸지 않고 하객 화면에서 그릴 때만 적용합니다 (요소의 lift가 'off'면 그대로 둡니다).
+  function liftUpload(d) {
+    const blocks = d.blocks || [], win = uploadWindow(d.info), now = new Date();
+    if (!testMode() && !(win && now >= win.start && now <= win.end)) return blocks;
+    const at = blocks.findIndex((b) => (b.els || []).some((e) => e.type === 'widget' && e.kind === 'upload' && e.lift !== 'off'));
+    if (at < 2) return blocks;
+    const out = blocks.slice();
+    out.splice(1, 0, out.splice(at, 1)[0]);
+    return out;
   }
   async function mount(root) {
     const fit = () => { root.style.zoom = Math.min(window.innerWidth, 480) / BASE_W; };
@@ -833,18 +878,24 @@
     window.addEventListener('resize', fit);
     const d = await loadDesign();
     if (!d || !(d.blocks || []).length) {
-      root.innerHTML = '<div class="inv-empty">아직 청첩장이 만들어지지 않았어요.<br>편집기(editor.html)에서 만들고 저장해 주세요.</div>';
+      root.innerHTML = '<div class="inv-empty">아직 청첩장이 만들어지지 않았어요.' + (backend.hosted ? '' : '<br>편집기(editor.html)에서 만들고 저장해 주세요.') + '</div>';
       return;
     }
-    renderPage(root, d, {});
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.15 });
+    const draw = () => {
+      renderPage(root, Object.assign({}, d, { blocks: liftUpload(d) }), {});
+      root.querySelectorAll('.blk').forEach((b) => io.observe(b));
+    };
+    draw();
     const i = d.info || {};
     if (i.groomKo && i.brideKo) document.title = `${i.groomKo} ♥ ${i.brideKo} 결혼합니다`;
-    const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.15 });
-    root.querySelectorAll('.blk').forEach((b) => io.observe(b));
+    // 청첩장을 열어 둔 채 예식 시각이 되면 그때 사진 올리기 블록을 위로 올립니다
+    const win = uploadWindow(i), wait = win ? win.start - new Date() : -1;
+    if (wait > 0 && wait < 2e9) setTimeout(draw, wait + 500);
   }
 
   window.INV = {
     BASE_W, DRAFT_KEY, FONTS, STICKERS, WIDGETS, PATTERNS, TEXTURES, EDGES, TOKENS,
-    fillText, dateParts, stickerSvg, photoNode, elNode, blockNode, applyStyle, renderPage, mount, toast,
+    fillText, dateParts, stickerSvg, photoNode, elNode, blockNode, applyStyle, renderPage, mount, toast, backend,
   };
 })();
