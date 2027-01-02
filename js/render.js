@@ -65,6 +65,11 @@
     ['Gloock', 'Gloock (영문 복고풍 제목)'],
     ['Abril Fatface', 'Abril Fatface (영문 굵은 세리프)'],
     ['Rozha One', 'Rozha One (영문 굵은 세리프)'],
+    ['DM Serif Display', 'DM Serif Display (영문 포스터 제목)'],
+    ['Instrument Serif', 'Instrument Serif (영문 가는 세리프)'],
+    ['Kaushan Script', 'Kaushan Script (영문 붓글씨)'],
+    ['Mrs Saint Delafield', 'Mrs Saint Delafield (영문 서명체)'],
+    ['DM Mono', 'DM Mono (영문 타자기)'],
     ['Cormorant Garamond', 'Cormorant (영문)'],
     ['Playfair Display', 'Playfair (영문)'],
   ];
@@ -133,6 +138,17 @@
   const laceMask = (u, file, x, y, w, hh, gain) => `<defs><filter id="${u}f" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="${gain || 1.2}" intercept="-.08"/><feFuncG type="linear" slope="${gain || 1.2}" intercept="-.08"/><feFuncB type="linear" slope="${gain || 1.2}" intercept="-.08"/></feComponentTransfer></filter>` +
     `<mask id="${u}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${hh}" style="mask-type:luminance"><image href="${STICKER_DIR}${file}" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="none" filter="url(#${u}f)"/></mask></defs>` +
     `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="currentColor" mask="url(#${u})"/>`;
+  // 그림의 밝은 부분만 글자 줄무늬로 채워, 옛 컴퓨터 화면의 글자 그림(ASCII)처럼 보이게 합니다
+  const asciiArt = (u, file, w, hh) => `<defs><filter id="${u}f" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="3" intercept="-1.5"/><feFuncG type="linear" slope="3" intercept="-1.5"/><feFuncB type="linear" slope="3" intercept="-1.5"/></feComponentTransfer></filter>` +
+    `<pattern id="${u}p" width="130" height="30" patternUnits="userSpaceOnUse"><g fill="currentColor" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="16" font-weight="700"><text x="0" y="12" textLength="130">=+#%==:+*##=-</text><text x="0" y="27" textLength="130">#==+:-=%%=+#*</text></g></pattern>` +
+    `<mask id="${u}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${hh}" style="mask-type:luminance"><image href="${STICKER_DIR}${file}" width="${w}" height="${hh}" preserveAspectRatio="none" filter="url(#${u}f)"/></mask></defs>` +
+    `<rect width="${w}" height="${hh}" fill="url(#${u}p)" mask="url(#${u})"/>`;
+  // 그림을 작은 점으로 쪼개 원래 색 그대로 찍은 망점 그림
+  const dotArt = (u, file, w, hh) => `<defs><pattern id="${u}p" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="3.1" fill="#fff"/></pattern>` +
+    `<filter id="${u}f" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.25"/><feFuncG type="linear" slope="1.25"/><feFuncB type="linear" slope="1.25"/></feComponentTransfer></filter>` +
+    `<mask id="${u}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${hh}"><rect width="${w}" height="${hh}" fill="url(#${u}p)"/></mask></defs>` +
+    `<image href="${STICKER_DIR}${file}" width="${w}" height="${hh}" preserveAspectRatio="none" filter="url(#${u}f)" mask="url(#${u})"/>`;
+  const STITCH_HEART = ['..XX...XX..', '.XXXX.XXXX.', 'XXXXXXXXXXX', 'XXXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX.', '..XXXXXXX..', '...XXXXX...', '....XXX....', '.....X.....'];
   const STICKERS = {
     // 사진 같은 소재 (images/stickers). 레이스는 흑백 그림을 마스크로 써서 색을 바꿀 수 있고, 나머지는 원래 색 그대로입니다.
     lacerect: { g: 'lace', name: '레이스 액자 (사각)', vb: '0 0 720 900', body: (u) => laceMask(u, 'lace-rect.jpg', 0, 0, 720, 900) },
@@ -166,6 +182,9 @@
     inkguests: { g: 'ink', name: '건배하는 하객들', vb: '0 60 1000 440', body: (u) => laceMask(u, 'ink-guests.jpg', 0, 0, 1000, 562, 1.8) },
     inktable: { g: 'ink', name: '테이블 세팅', vb: '0 0 800 640', body: (u) => laceMask(u, 'ink-table.jpg', 0, 0, 800, 640, 2.4) },
     goldlocket: { g: 'real', name: '금색 하트 로켓 (실물)', vb: '0 0 535 546', photo: true, body: () => photoSticker('gold-locket.png', 535, 546) },
+    goldopen: { g: 'real', name: '열린 금색 로켓 (사진 두 장)', vb: '0 0 1032 546', photo: true, body: () => photoSticker('gold-locket-open.png', 1032, 546) },
+    silveropen: { g: 'real', name: '열린 은색 로켓 (사진 두 장)', vb: '0 0 1032 546', photo: true, body: () => photoSticker('silver-locket-open.png', 1032, 546) },
+    silverlocket: { g: 'real', name: '은색 하트 로켓 (실물)', vb: '0 0 535 546', photo: true, body: () => photoSticker('silver-locket.png', 535, 546) },
     bow: { name: '새틴 리본', vb: '0 0 160 124', body: (u) => {
       const loop = 'M79 56C60 22 24 10 11 28C0 44 8 70 30 75C50 78 68 68 79 60z';
       const tail = 'M70 60C60 80 50 98 42 118l15-9 11 12c3-20 8-40 14-58z';
@@ -244,6 +263,26 @@
         '<circle cx="100" cy="101.5" r="52" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/><circle cx="100" cy="100" r="52" fill="none" stroke="#000" stroke-opacity=".26" stroke-width="3"/>' +
         `<path d="${heart}" fill="#fff" fill-opacity=".25" transform="translate(0 1.6)"/><path d="${heart}" fill="#000" fill-opacity=".28"/>`;
     } },
+    // 질감 그림: 글자 그림(색 변경 가능), 망점 그림(원래 색), 십자수
+    asciilily: { g: 'art', name: '글자 그림 백합', vb: '0 0 444 586', body: (u) => asciiArt(u, 'lily.png', 444, 586) },
+    asciirose: { g: 'art', name: '글자 그림 장미', vb: '0 0 382 572', body: (u) => asciiArt(u, 'rose.png', 382, 572) },
+    dotlily: { g: 'art', name: '망점 백합', vb: '0 0 444 586', photo: true, body: (u) => dotArt(u, 'lily.png', 444, 586) },
+    dotrose: { g: 'art', name: '망점 장미', vb: '0 0 382 572', photo: true, body: (u) => dotArt(u, 'rose.png', 382, 572) },
+    stitchheart: { g: 'art', name: '십자수 하트', vb: '0 0 220 200', body: () => '<g fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round">' +
+      STITCH_HEART.map((row, y) => [...row].map((c, x) => (c === 'X' ? `<path d="M${x * 20 + 4} ${y * 20 + 4}l12 12m0-12l-12 12"/>` : '')).join('')).join('') + '</g>' },
+    // 열린 봉투: envback(봉투 안쪽과 젖힌 뚜껑) → 사진 → envfront(앞면 주머니) 순서로 겹치면 사진이 봉투에서 나오는 모습이 됩니다
+    envback: { name: '열린 봉투 (뒤 · 뚜껑)', vb: '0 0 300 400', body: (u) =>
+      `<defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient></defs>` +
+      '<path fill="currentColor" d="M0 200h300v200H0z"/><path fill="#000" fill-opacity=".34" d="M0 200h300v200H0z"/>' +
+      `<path fill="currentColor" d="M0 201L138 8q12-12 24 0L300 201z"/><path fill="url(#${u})" d="M0 201L138 8q12-12 24 0L300 201z"/>` +
+      '<path fill="none" stroke="#000" stroke-opacity=".16" stroke-width="1.2" d="M0 201L138 8q12-12 24 0L300 201"/>' },
+    envfront: { name: '열린 봉투 (앞면)', vb: '0 0 300 200', body: (u) =>
+      `<defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs>` +
+      '<path fill="currentColor" d="M0 0L150 108 300 0V200H0z"/>' +
+      '<path fill="#000" fill-opacity=".1" d="M0 0L150 108 0 200z"/><path fill="#fff" fill-opacity=".05" d="M300 0L150 108 300 200z"/>' +
+      `<path fill="currentColor" d="M0 200L142 92q8-6 16 0L300 200z"/><path fill="url(#${u})" d="M0 200L142 92q8-6 16 0L300 200z"/>` +
+      '<path fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1.2" stroke-linejoin="round" d="M0 200L142 92q8-6 16 0L300 200"/>' +
+      '<path fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1" d="M1 1L150 108 299 1"/>' },
     tape: { name: '마스킹 테이프', vb: '0 0 160 44', body: (u) => {
       const d = 'M5 2l4 5-4 5 4 5-4 5 4 5-4 5 4 5-4 5h150l4-5-4-5 4-5-4-5 4-5-4-5 4-5-4-5z';
       return `<defs><pattern id="${u}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="5" height="12" fill="#fff" fill-opacity=".3"/></pattern></defs>` +
@@ -752,6 +791,7 @@
       if (e.weight) s.fontWeight = e.weight;
       if (e.ls) s.letterSpacing = e.ls + 'px';
       if (e.lh) s.lineHeight = e.lh;
+      if (e.italic) s.fontStyle = 'italic';
       if (e.bg) { s.background = col(e.bg); s.padding = '6px 12px'; s.borderRadius = '8px'; }
       if (e.tshadow === 'offset') { // 겹 그림자: 글자 뒤에 같은 글자를 어긋나게 겹쳐 인쇄물처럼 도톰하게
         const c = col(e.tshadowColor, '#1a1a1a'), n2 = Math.max(1, Math.round((e.size || 15) * 0.05));
@@ -779,7 +819,8 @@
       } else n.hidden = true;
     } else if (e.type === 'sticker') {
       s.color = col(e.color, 'var(--theme)');
-      if (e.shadow) s.filter = 'drop-shadow(0 4px 5px rgba(0,0,0,.28))';
+      if (e.emboss) s.filter = 'drop-shadow(-1px -1px .6px rgba(255,255,255,.95)) drop-shadow(1.2px 1.6px 1.2px rgba(0,0,0,.3))'; // 종이를 눌러 찍은 듯한 돋을새김
+      else if (e.shadow) s.filter = 'drop-shadow(0 4px 5px rgba(0,0,0,.28))';
       n.innerHTML = stickerSvg(e.kind);
     } else if (e.type === 'emoji') {
       s.fontSize = Math.round(Math.min(e.w, e.h) * 0.82) + 'px';

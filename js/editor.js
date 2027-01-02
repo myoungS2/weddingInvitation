@@ -73,17 +73,47 @@
   function renderAll() { renderCanvas(); renderPanel(); status(); }
 
   /* ---------- 처음 만들 때 쓰는 디자인 · 블록 틀 ---------- */
+  // hidden: 고르는 창에서 뺀 예전 디자인. 이 디자인으로 만든 청첩장이 그대로 열리도록 틀은 남겨 둡니다.
   const PRESETS = {
-    cherry: { name: '체리 리본', theme: '#b3262e', bg: '#fffaf7', ink: '#40302e', font: 'Gowun Batang', texture: 'paper' },
-    garden: { name: '세이지 가든', theme: '#6f8f72', bg: '#fbfaf4', ink: '#39413a', font: 'Gowun Dodum', texture: 'paper' },
-    modern: { name: '모던 아이보리', theme: '#8a6f4d', bg: '#f7f3ec', ink: '#2e2a26', font: 'Noto Serif KR', texture: 'linen' },
-    lace: { name: '버건디 레이스', theme: '#7b1522', bg: '#f3eadc', ink: '#3a2320', font: 'Gowun Batang', texture: 'paper' },
-    locket: { name: '블루 로켓', theme: '#b3202c', bg: '#f4f1ea', ink: '#22324a', font: 'Nanum Myeongjo', texture: 'paper' },
-    doodle: { name: '두들 파티', theme: '#e8509c', bg: '#fbf8ee', ink: '#1c1c1c', font: 'Gaegu', texture: 'paper' },
-    rose: { name: '로즈 포토', theme: '#d9537c', bg: '#fff5f6', ink: '#4a2a33', font: 'Gowun Dodum', texture: 'none' },
+    // 흑백 사진에 포인트 색 하나, 인쇄물 같은 질감(돋을새김·망점·글자 그림·자수)을 쓴 디자인
+    ace: { name: '하트 에이스', theme: '#b01f2e', bg: '#f1ecdd', ink: '#3a2a26', font: 'Gowun Batang', texture: 'paper' },
+    poster: { name: '레드 포스터', theme: '#a8261a', bg: '#f3ead9', ink: '#2a1a16', font: 'Noto Serif KR', texture: 'paper' },
+    emboss: { name: '엠보싱 프레임', theme: '#8f8676', bg: '#ebe6da', ink: '#5b564c', font: 'Nanum Myeongjo', texture: 'paper' },
+    silver: { name: '하트 로켓', theme: '#b3201f', bg: '#fbfbfa', ink: '#33363b', font: 'Nanum Myeongjo', texture: 'none' },
+    gold: { name: '골드 로켓', hidden: true, theme: '#7a1f24', bg: '#fbf9f4', ink: '#3c352b', font: 'Nanum Myeongjo', texture: 'none' },
+    stitch: { name: '스티치 하트', theme: '#c3161c', bg: '#f1efea', ink: '#222222', font: 'Noto Serif KR', texture: 'none' },
+    dots: { name: '도트 레터', theme: '#d24a35', bg: '#f5f3ee', ink: '#1c1c1c', font: 'Noto Sans KR', texture: 'paper' },
+    ascii: { name: '아스키 릴리', theme: '#f0645c', bg: '#f6eee9', ink: '#3a1014', font: 'Noto Sans KR', texture: 'none' },
+    halftone: { name: '하프톤 블룸', theme: '#151515', bg: '#f2f0ea', ink: '#151515', font: 'Noto Serif KR', texture: 'none' },
+    cherry: { name: '체리 리본', hidden: true, theme: '#b3262e', bg: '#fffaf7', ink: '#40302e', font: 'Gowun Batang', texture: 'paper' },
+    garden: { name: '세이지 가든', hidden: true, theme: '#6f8f72', bg: '#fbfaf4', ink: '#39413a', font: 'Gowun Dodum', texture: 'paper' },
+    modern: { name: '모던 아이보리', hidden: true, theme: '#8a6f4d', bg: '#f7f3ec', ink: '#2e2a26', font: 'Noto Serif KR', texture: 'linen' },
+    lace: { name: '버건디 레이스', hidden: true, theme: '#7b1522', bg: '#f3eadc', ink: '#3a2320', font: 'Gowun Batang', texture: 'paper' },
+    locket: { name: '블루 로켓', hidden: true, theme: '#b3202c', bg: '#f4f1ea', ink: '#22324a', font: 'Nanum Myeongjo', texture: 'paper' },
+    doodle: { name: '두들 파티', hidden: true, theme: '#e8509c', bg: '#fbf8ee', ink: '#1c1c1c', font: 'Gaegu', texture: 'paper' },
+    rose: { name: '로즈 포토', hidden: true, theme: '#d9537c', bg: '#fff5f6', ink: '#4a2a33', font: 'Gowun Dodum', texture: 'none' },
     studio: { name: '모노 스튜디오', theme: '#2b2b2b', bg: '#f3f2ee', ink: '#2b2b2b', font: 'Noto Serif KR', texture: 'paper' },
     cobalt: { name: '코발트 포토', theme: '#2747c9', bg: '#f6f4ee', ink: '#1d2440', font: 'Noto Sans KR', texture: 'none' },
     editorial: { name: '에디토리얼', theme: '#d3202a', bg: '#f1eee8', ink: '#151515', font: 'Noto Sans KR', texture: 'none' },
+    fullbleed: { name: '풀 포토', theme: '#4a423a', bg: '#f5f2ec', ink: '#2d2a27', font: 'Noto Serif KR', texture: 'none' },
+    magazine: { name: '매거진 커버', theme: '#1f1f1f', bg: '#f4f1ea', ink: '#1f1f1f', font: 'Noto Sans KR', texture: 'none' },
+    polaroid: { name: '폴라로이드', hidden: true, theme: '#c4533a', bg: '#f6f0e4', ink: '#3a322c', font: 'Gaegu', texture: 'paper' },
+    film: { name: '필름 스트립', hidden: true, theme: '#a4552f', bg: '#efe9dd', ink: '#2a2622', font: 'Noto Serif KR', texture: 'paper' },
+    twocut: { name: '투 컷', hidden: true, theme: '#5b6b4e', bg: '#f4f1e8', ink: '#33362e', font: 'Gowun Batang', texture: 'paper' },
+    circle: { name: '선셋 서클', hidden: true, theme: '#c96f4a', bg: '#f8eee2', ink: '#4a3328', font: 'Gowun Dodum', texture: 'paper' },
+    ticket: { name: '웨딩 티켓', hidden: true, theme: '#d1402f', bg: '#f2ede3', ink: '#1e1e1e', font: 'Noto Sans KR', texture: 'none' },
+    times: { name: '웨딩 타임즈', theme: '#1a1a1a', bg: '#f1ece0', ink: '#1a1a1a', font: 'Noto Serif KR', texture: 'paper' },
+    minimal: { name: '화이트 미니멀', theme: '#8a8a8a', bg: '#ffffff', ink: '#222222', font: 'Noto Sans KR', texture: 'none' },
+    midnight: { name: '미드나잇', hidden: true, theme: '#1b2440', bg: '#f5f1e6', ink: '#1b2440', font: 'Nanum Myeongjo', texture: 'paper' },
+    // 소재(리본·진주·레이스·꽃)를 하나만 골라 넓은 여백 위에 올린 디자인
+    bluebow: { name: '블루 보우', hidden: true, theme: '#7493b8', bg: '#fbfaf6', ink: '#3b4656', font: 'Gowun Batang', texture: 'paper' },
+    redbow: { name: '레드 리본', hidden: true, theme: '#a61e2a', bg: '#fbf7f2', ink: '#3d2b2a', font: 'Gowun Batang', texture: 'paper' },
+    pearl: { name: '펄 하트', hidden: true, theme: '#9a8a76', bg: '#f8f5ef', ink: '#4a433c', font: 'Nanum Myeongjo', texture: 'paper' },
+    letter: { name: '러브 레터', theme: '#7b1e2b', bg: '#f6efe6', ink: '#3d2a28', font: 'Gowun Batang', texture: 'paper' },
+    waxseal: { name: '왁스 씰', hidden: true, theme: '#8c1c2a', bg: '#f6f1e7', ink: '#3a2a26', font: 'Nanum Myeongjo', texture: 'paper' },
+    lily: { name: '화이트 릴리', hidden: true, theme: '#6e7f5f', bg: '#f7f6f0', ink: '#3a4034', font: 'Gowun Batang', texture: 'paper' },
+    rosylace: { name: '로지 레이스', hidden: true, theme: '#b5838d', bg: '#faf3f0', ink: '#5a4146', font: 'Gowun Batang', texture: 'paper' },
+    swans: { name: '스완 드로잉', hidden: true, theme: '#2f3b35', bg: '#f4f0e6', ink: '#2f3b35', font: 'Noto Serif KR', texture: 'paper' },
   };
   const T = (text, y, o) => Object.assign({ id: uid(), type: 'text', text, x: 30, y, w: 330, size: 15, align: 'center' }, o);
   const ttl = (text, y) => T(text, y, { size: 20 });
@@ -101,9 +131,28 @@
     editorial: { calendar: { tone: 'dark', edge: 'zigzag' }, closing: { bg: '#151515', tone: 'dark' } },
     rose: { calendar: { tone: 'dark' }, closing: { tone: 'dark' } },
     cobalt: { calendar: { tone: 'dark' }, closing: { tone: 'dark' } },
+    fullbleed: { calendar: { tone: 'dark' }, closing: { tone: 'dark' } },
+    magazine: { calendar: { bg: '#1f1f1f', tone: 'dark' }, closing: { bg: '#1f1f1f', tone: 'dark' } },
+    polaroid: { greeting: { pattern: 'grid', patternOpacity: '0.5' }, closing: { pattern: 'grid', patternOpacity: '0.5' } },
+    film: { calendar: { bg: '#1b1a18', tone: 'dark' }, closing: { bg: '#1b1a18', tone: 'dark' } },
+    twocut: { calendar: { tone: 'dark', edge: 'scallop' }, closing: { tone: 'dark' } },
+    circle: { calendar: { pattern: 'wash' }, closing: { tone: 'dark' } },
+    ticket: { calendar: { tone: 'dark', edge: 'zigzag' }, closing: { bg: '#1e1e1e', tone: 'dark' } },
+    midnight: { calendar: { tone: 'dark' }, closing: { tone: 'dark' } },
+    letter: { closing: { tone: 'dark' } },
+    ace: { closing: { tone: 'dark' } },
+    poster: { calendar: { tone: 'dark' }, closing: { tone: 'dark' } },
+    stitch: { closing: { tone: 'dark' } },
+    dots: { calendar: { bg: '#a9c4e6' }, closing: { bg: '#a9c4e6' } },
+    ascii: { calendar: { bg: '#2a0508', tone: 'dark' }, closing: { bg: '#2a0508', tone: 'dark' } },
+    halftone: { calendar: { bg: '#0b0b0b', tone: 'dark' }, closing: { bg: '#0b0b0b', tone: 'dark' } },
+    rosylace: { calendar: { tone: 'dark', edge: 'scallop' }, closing: { tone: 'dark' } },
+    swans: { closing: { tone: 'dark' } },
   };
   const PHOTO_ORDER = ['intro', 'greeting', 'photobook', 'calendar', 'location', 'accounts', 'upload', 'closing'];
   const BLOCK_ORDER = { lace: ['intro', 'greeting', 'heartgallery', 'calendar', 'location', 'accounts', 'upload', 'closing'], rose: PHOTO_ORDER, studio: PHOTO_ORDER, cobalt: PHOTO_ORDER };
+  ['ace', 'poster', 'emboss', 'stitch', 'dots', 'ascii', 'halftone', 'pearl', 'gold', 'silver', 'waxseal', 'lily', 'rosylace', 'swans', 'fullbleed', 'magazine', 'film', 'twocut', 'circle', 'ticket', 'times', 'minimal', 'midnight'].forEach((k) => { BLOCK_ORDER[k] = PHOTO_ORDER; });
+  const GOLD = '#d9b66f', L = { align: 'left' };
 
   const BLOCKS = {
     blank: { name: '빈 블록', desc: '아무것도 없는 곳에 처음부터 꾸밉니다', make: () => ({ h: 400, els: [] }) },
@@ -190,6 +239,295 @@
         T('{영문날짜}  ·  {영문시간}', 676, { font: 'Bodoni Moda', size: 14, ls: 3 }),
         T('{예식장} {홀}', 708, { size: 12, ls: 1 }),
       ] };
+      if (p === 'bluebow') return { h: 760, els: [
+        IMG(95, 150, 200, 262, { mask: 'oval' }),
+        S('bluebow', 147, 88, 96, 113, { shadow: true }),
+        T('{신랑영문} & {신부영문}', 446, { font: 'Pinyon Script', size: 42, color: 'theme', lh: 1.25, x: 10, w: 370 }),
+        T('{날짜숫자}', 522, { font: 'Cormorant Garamond', size: 19, ls: 5 }),
+        T('{요일} {시간}  ·  {예식장} {홀}', 558, { size: 13, ls: 1 }),
+        SH('rect', 175, 612, 40, 1),
+        T('신랑 {신랑}  ·  신부 {신부}', 636, { size: 15 }),
+      ] };
+      if (p === 'redbow') return { h: 770, els: [
+        T('SAVE THE DATE', 50, { font: 'Cormorant Garamond', size: 13, ls: 6, color: 'theme' }),
+        IMG(85, 156, 220, 280, { border: 8, borderColor: '#ffffff', shadow: true }),
+        S('satinbow', 143, 86, 104, 124, { shadow: true }),
+        T('{신랑영문} & {신부영문}', 470, { font: 'Great Vibes', size: 42, color: 'theme', lh: 1.25, x: 10, w: 370 }),
+        T('{날짜숫자}  ·  {영문시간}', 546, { font: 'Cormorant Garamond', size: 18, ls: 3 }),
+        T('{예식장} {홀}', 582, { size: 13, ls: 1 }),
+        T('신랑 {신랑}  ·  신부 {신부}', 660, { size: 15 }),
+      ] };
+      if (p === 'pearl') return { h: 760, els: [
+        T('WE ARE GETTING MARRIED', 64, { font: 'Cormorant Garamond', size: 13, ls: 5, color: 'theme' }),
+        IMG(97, 140, 196, 184, { mask: 'heart' }),
+        S('pearlheart', 69, 116, 252, 243, { shadow: true }),
+        T('{신랑영문}  &  {신부영문}', 408, { font: 'Bodoni Moda', size: 25, ls: 3, x: 10, w: 370 }),
+        SH('rect', 175, 466, 40, 1),
+        T('{날짜숫자}', 490, { font: 'Cormorant Garamond', size: 20, ls: 5 }),
+        T('{요일} {시간}', 528, { size: 13, ls: 1 }),
+        T('{예식장} {홀}', 554, { size: 13, ls: 1 }),
+        T('신랑 {신랑}  ·  신부 {신부}', 650, { size: 15 }),
+      ] };
+      if (p === 'ace') return { h: 780, bg: '#dedad1', els: [
+        SH('rect', 18, 18, 354, 744, { fill: 'paper', radius: 22, border: 1, borderColor: '#cfc8b8' }),
+        T('A', 40, { font: 'DM Serif Display', size: 54, color: 'theme', lh: 1, x: 34, w: 56 }),
+        SH('heart', 45, 102, 34, 31),
+        T('A', 686, { font: 'DM Serif Display', size: 54, color: 'theme', lh: 1, x: 300, w: 56, rot: 180 }),
+        SH('heart', 311, 648, 34, 31, { rot: 180 }),
+        IMG(82, 250, 226, 204, { mask: 'heart' }),
+        S('laceheart', 30, 176, 330, 330),
+        T('{신랑영문}\n& {신부영문}', 512, { font: 'DM Serif Display', italic: true, size: 34, color: 'theme', lh: 1.15, rot: -5, x: 40, w: 310 }),
+        T('{날짜숫자}  ·  {예식장} {홀}', 622, { size: 12, ls: 2, x: 50, w: 250 }),
+      ] };
+      if (p === 'poster') return { h: 780, tone: 'dark', els: [
+        SH('heart', 24, 50, 342, 322, { fill: '#6f150e' }),
+        IMG(40, 64, 310, 292, { mask: 'heart', fx: 'mono' }),
+        T('Save the Date!', 392, { font: 'DM Serif Display', italic: true, size: 60, lh: 1, rot: -6, tshadow: 'offset', tshadowColor: '#5e120c', x: 0, w: 390 }),
+        T('{신랑영문} & {신부영문}', 508, { font: 'Instrument Serif', italic: true, size: 30, x: 10, w: 370 }),
+        T('{신랑} · {신부}  결혼합니다', 560, { size: 13, ls: 3 }),
+        SH('rect', 24, 696, 342, 1, { fill: 'paper', opacity: 0.5 }),
+        T('{영문날짜}', 712, Object.assign({ font: 'Instrument Serif', size: 17, x: 24, w: 200 }, L)),
+        T('{예식장} {홀}', 714, { size: 13, align: 'right', x: 190, w: 176 }),
+      ] };
+      if (p === 'emboss') return { h: 780, els: [
+        IMG(115, 154, 161, 208, { mask: 'oval', fx: 'film' }),
+        S('laceoval', 45, 70, 300, 375, { color: 'paper', emboss: true }),
+        T('{신랑영문} & {신부영문}', 486, { font: 'Instrument Serif', size: 31, ls: 1, x: 10, w: 370 }),
+        T('{날짜숫자}', 544, { font: 'Cormorant Garamond', size: 17, ls: 6 }),
+        T('{요일} {시간}  ·  {예식장} {홀}', 578, { size: 13, ls: 1 }),
+        S('flourish', 135, 640, 120, 20, { color: 'paper', emboss: true }),
+        T('신랑 {신랑}  ·  신부 {신부}', 690, { size: 14, ls: 1 }),
+      ] };
+      if (p === 'stitch') return { h: 780, bg: '#1d1d1d', els: [
+        IMG(0, 0, 390, 780, { fx: 'mono' }),
+        SH('rect', 0, 0, 390, 780, { fill: '#000000', opacity: 0.16 }),
+        T('{신랑영문} & {신부영문}', 44, { font: 'Mrs Saint Delafield', size: 62, color: 'theme', lh: 1.05, rot: -4, x: 0, w: 390, tshadow: 'soft', tshadowColor: 'rgba(0,0,0,.35)' }),
+        S('stitchheart', 226, 150, 136, 124, { rot: 9 }),
+        S('stitchheart', 26, 560, 78, 71, { rot: -10 }),
+        T('{날짜숫자}  ·  {영문시간}', 676, { font: 'Cormorant Garamond', size: 18, ls: 3, color: '#ffffff' }),
+        T('{예식장} {홀}', 712, { size: 13, ls: 1, color: '#ffffff' }),
+      ] };
+      if (p === 'dots') { const dot = (x, y, ch) => [SH('ellipse', x, y, 38, 38), T(ch, y + 5, { font: 'Anton', size: 20, lh: 1.4, color: '#1c1c1c', x, w: 38 })]; return { h: 730, els: [
+        T('WEDDING INVITATION', 40, { font: 'Anton', size: 17, ls: 2 }),
+        SH('rect', 36, 92, 318, 450, { fill: '#a9c4e6' }),
+        IMG(60, 156, 270, 306, { mask: 'heart', fx: 'mono' }),
+        SH('ellipse', 18, 74, 36, 36), SH('ellipse', 92, 112, 36, 36), SH('ellipse', 300, 70, 36, 36), SH('ellipse', 338, 124, 36, 36),
+        SH('ellipse', 338, 290, 36, 36), SH('ellipse', 16, 380, 36, 36), SH('ellipse', 70, 490, 36, 36), SH('ellipse', 280, 522, 36, 36), SH('ellipse', 334, 452, 36, 36),
+        ...dot(58, 250, 'W'), ...dot(92, 268, 'E'),
+        ...dot(250, 356, 'D'), ...dot(286, 372, 'O'),
+        T('{신랑영문} & {신부영문}', 590, { font: 'Anton', size: 27, ls: 1, x: 10, w: 370 }),
+        T('{날짜숫자}  ·  {영문시간}  ·  {예식장} {홀}', 650, { size: 12, ls: 1 }),
+      ] }; }
+      if (p === 'ascii') { const c = { font: 'DM Mono', color: 'theme', align: 'left', x: 34, w: 330 }; return { h: 800, bg: '#2a0508', els: [
+        S('asciilily', 118, -46, 300, 396, { rot: 14 }),
+        S('asciilily', 226, 500, 270, 356, { rot: -158 }),
+        IMG(34, 300, 176, 226, { fx: 'duo' }),
+        T('{신랑영문}\n+ {신부영문}', 552, Object.assign({ size: 24, lh: 1.25 }, c)),
+        T('> {날짜숫자}  {영문시간}', 636, Object.assign({ size: 13, ls: 1 }, c)),
+        T('> {예식장} {홀}', 660, { color: 'theme', size: 13, align: 'left', x: 34, w: 330 }),
+        T('> 신랑 {신랑}  신부 {신부}', 684, { color: 'theme', size: 13, align: 'left', x: 34, w: 330 }),
+      ] }; }
+      if (p === 'halftone') return { h: 800, bg: '#0b0b0b', els: [
+        S('dotlily', 24, 18, 250, 330, { rot: -12 }),
+        S('dotlily', 196, 500, 220, 290, { rot: 164 }),
+        T('{신랑영문}\n{신부영문}', 356, { font: 'Instrument Serif', italic: true, size: 50, lh: 1.05, color: '#ffffff', x: 10, w: 370 }),
+        IMG(34, 520, 150, 196, { fx: 'mono' }),
+        T('{날짜숫자}  /  {영문시간}', 476, { font: 'DM Mono', size: 12, ls: 2, color: '#ffffff' }),
+        T('{예식장} {홀}', 736, Object.assign({ size: 12, ls: 1, color: '#ffffff', x: 34, w: 300 }, L)),
+      ] };
+      // 펼친 로켓 목걸이: 경첩으로 이어진 두 하트에 신랑·신부 흑백 사진을 하나씩, 그 위에 붓글씨
+      if (p === 'gold' || p === 'silver') { return { h: 720, els: [
+        T('{신랑영문} and {신부영문}', 56, { font: 'Mrs Saint Delafield', size: 40, color: '#8d8d8d', lh: 1.1, x: 10, w: 370 }),
+        IMG(32, 226, 158, 147, { mask: 'heart', fx: 'mono' }),
+        IMG(200, 226, 158, 147, { mask: 'heart', fx: 'mono' }),
+        S(p === 'gold' ? 'goldopen' : 'silveropen', 20, 190, 350, 185, { shadow: true }),
+        T('Our', 158, { font: 'Kaushan Script', size: 58, color: 'theme', lh: 1, rot: -14, x: 6, w: 150 }),
+        T('Wedding', 346, { font: 'Kaushan Script', size: 52, color: 'theme', lh: 1, rot: -14, x: 150, w: 240 }),
+        T('{날짜숫자}', 486, { font: 'Cormorant Garamond', size: 22, ls: 6 }),
+        T('{요일} {시간}  ·  {예식장} {홀}', 528, { size: 13, ls: 1 }),
+        T('신랑 {신랑}  ·  신부 {신부}', 620, { size: 14, ls: 1 }),
+      ] }; }
+      if (p === 'letter') return { h: 780, els: [
+        T('You are invited', 40, { font: 'Pinyon Script', size: 42, color: 'theme', lh: 1.25 }),
+        T('{신랑} · {신부}  결혼합니다', 106, { size: 14, ls: 3 }),
+        S('envback', 45, 186, 300, 400, { shadow: true }),
+        IMG(110, 176, 170, 320, { border: 7, borderColor: '#ffffff', shadow: true, rot: -3 }),
+        S('envfront', 45, 386, 300, 200),
+        S('waxheart', 171, 466, 48, 49, { shadow: true }),
+        T('{날짜숫자}  ·  {영문시간}', 624, { font: 'Cormorant Garamond', size: 19, ls: 3 }),
+        T('{예식장} {홀}', 660, { size: 13, ls: 1 }),
+        T('{신랑영문} & {신부영문}', 710, { font: 'Cormorant Garamond', size: 15, ls: 4, color: 'theme' }),
+      ] };
+      if (p === 'waxseal') return { h: 780, els: [
+        S('frame', 22, 22, 346, 700),
+        IMG(135, 66, 120, 156, { mask: 'oval' }),
+        T('TOGETHER WITH THEIR FAMILIES', 252, { font: 'Cormorant Garamond', size: 11, ls: 4 }),
+        T('{신랑영문}\n&\n{신부영문}', 284, { font: 'Bodoni Moda', size: 29, lh: 1.2, ls: 2, x: 40, w: 310 }),
+        T('두 사람의 결혼식에 초대합니다', 416, { size: 13, ls: 2 }),
+        SH('rect', 175, 456, 40, 1),
+        T('{날짜} {요일}\n{시간}', 476, { size: 15, lh: 1.8 }),
+        T('{예식장} {홀}', 546, { size: 13, ls: 1 }),
+        S('waxheart', 145, 664, 100, 102, { shadow: true }),
+      ] };
+      if (p === 'lily') return { h: 770, els: [
+        T('WEDDING DAY', 52, { font: 'Cormorant Garamond', size: 13, ls: 6, color: 'theme' }),
+        IMG(82, 96, 226, 310, { mask: 'arch' }),
+        S('lily', 22, 262, 124, 164, { shadow: true, rot: -10 }),
+        T('{신랑영문} & {신부영문}', 448, { font: 'Cormorant Garamond', size: 31, ls: 1, color: 'theme', x: 10, w: 370 }),
+        S('flourish', 120, 508, 150, 25),
+        T('{날짜} {요일} {시간}', 554, { size: 15 }),
+        T('{예식장} {홀}', 584, { size: 14 }),
+        T('신랑 {신랑}  ·  신부 {신부}', 666, { size: 15 }),
+      ] };
+      if (p === 'rosylace') return { h: 770, tone: 'dark', edge: 'scallop', els: [
+        T('OUR WEDDING', 46, { font: 'Cormorant Garamond', size: 13, ls: 6 }),
+        IMG(120, 158, 150, 194, { mask: 'oval' }),
+        S('laceoval', 55, 80, 280, 350, { color: 'paper' }),
+        T('{신랑영문} & {신부영문}', 456, { font: 'Pinyon Script', size: 42, lh: 1.25, x: 10, w: 370 }),
+        T('{날짜숫자}  ·  {영문시간}', 534, { font: 'Cormorant Garamond', size: 18, ls: 3 }),
+        T('{예식장} {홀}', 570, { size: 13, ls: 1 }),
+        T('신랑 {신랑}  ·  신부 {신부}', 650, { size: 15 }),
+      ] };
+      if (p === 'swans') return { h: 780, els: [
+        S('inkswans', 110, 40, 170, 136),
+        T('{신랑영문} & {신부영문}', 186, { font: 'Cormorant Garamond', size: 30, ls: 2, x: 10, w: 370 }),
+        T('두 사람이 하나의 길을 걷습니다', 236, { size: 13, ls: 2 }),
+        IMG(75, 290, 240, 300, { fx: 'mono', border: 1, borderColor: '#2f3b35' }),
+        T('{날짜숫자}  ·  {영문시간}', 624, { font: 'Cormorant Garamond', size: 18, ls: 3 }),
+        T('{예식장} {홀}', 660, { size: 13, ls: 1 }),
+        T('신랑 {신랑}  ·  신부 {신부}', 716, { size: 15 }),
+      ] };
+      if (p === 'fullbleed') return { h: 780, bg: '#1c1a18', els: [
+        IMG(0, 0, 390, 780),
+        SH('rect', 0, 0, 390, 780, { fill: '#000000', opacity: 0.24 }),
+        T('WEDDING INVITATION', 56, { font: 'Cormorant Garamond', size: 13, ls: 6, color: '#ffffff' }),
+        T('{신랑영문}\n{신부영문}', 548, { font: 'Bodoni Moda', size: 42, lh: 1.14, color: '#ffffff', tshadow: 'soft', x: 10, w: 370 }),
+        SH('rect', 175, 664, 40, 1, { fill: '#ffffff' }),
+        T('{날짜숫자}  ·  {영문시간}', 682, { font: 'Cormorant Garamond', size: 18, ls: 3, color: '#ffffff' }),
+        T('{예식장} {홀}', 718, { size: 13, ls: 1, color: '#ffffff' }),
+      ] };
+      if (p === 'magazine') return { h: 780, bg: '#2a2725', els: [
+        IMG(0, 0, 390, 780),
+        SH('rect', 0, 0, 390, 780, { fill: '#000000', opacity: 0.18 }),
+        T('WEDDING', 30, { font: 'Rozha One', size: 70, color: '#ffffff', lh: 1, ls: 2, x: 0, w: 390 }),
+        T('ISSUE No.1  ·  {영문날짜}', 112, { font: 'Cormorant Garamond', size: 13, ls: 3, color: '#ffffff' }),
+        T('{신랑영문}\n& {신부영문}', 540, Object.assign({ font: 'Bodoni Moda', size: 36, color: '#ffffff', lh: 1.12, x: 24, w: 342, tshadow: 'soft' }, L)),
+        SH('rect', 26, 640, 338, 1, { fill: '#ffffff', opacity: 0.7 }),
+        T('두 사람이 부부가 되는 날,\n그 첫 장면에 초대합니다', 656, Object.assign({ size: 13, color: '#ffffff', lh: 1.75, x: 26, w: 200 }, L)),
+        T('{날짜숫자}\n{영문시간}', 656, { font: 'Cormorant Garamond', size: 16, color: '#ffffff', lh: 1.5, ls: 1, align: 'right', x: 234, w: 130 }),
+        T('{예식장} {홀}', 726, Object.assign({ size: 12, color: '#ffffff', ls: 1, x: 26, w: 338 }, L)),
+      ] };
+      if (p === 'polaroid') return { h: 780, pattern: 'grid', patternOpacity: '0.5', els: [
+        T("We're getting married!", 44, { font: 'Caveat', size: 34, color: 'theme' }),
+        IMG(36, 118, 212, 252, { rot: -5, border: 10, borderColor: '#ffffff', shadow: true }),
+        IMG(150, 322, 204, 244, { rot: 4, border: 10, borderColor: '#ffffff', shadow: true }),
+        S('tape', 100, 104, 84, 27, { rot: -9, opacity: 0.8 }),
+        S('tape', 214, 308, 84, 27, { rot: 7, opacity: 0.8 }),
+        S('heart', 298, 150, 42, 38, { rot: 14 }),
+        S('sparkle', 56, 470, 32, 32),
+        T('{신랑} ♥ {신부}', 606, { size: 28, weight: 700 }),
+        T('{날짜} {요일} {시간}', 660, { size: 19 }),
+        T('{예식장} {홀}', 694, { size: 18 }),
+      ] };
+      if (p === 'film') return { h: 780, els: [
+        SH('rect', 34, 40, 150, 618, { fill: '#1b1a18' }),
+        IMG(46, 58, 126, 176, { fx: 'film' }),
+        T('▸ 01', 237, Object.assign({ font: 'Noto Sans KR', size: 9, ls: 2, color: '#e0a94a', x: 46, w: 126 }, L)),
+        IMG(46, 258, 126, 176, { fx: 'film' }),
+        T('▸ 02', 437, Object.assign({ font: 'Noto Sans KR', size: 9, ls: 2, color: '#e0a94a', x: 46, w: 126 }, L)),
+        IMG(46, 458, 126, 176, { fx: 'film' }),
+        T('▸ 03', 637, Object.assign({ font: 'Noto Sans KR', size: 9, ls: 2, color: '#e0a94a', x: 46, w: 126 }, L)),
+        T('OUR\nWEDDING\nDAY', 52, Object.assign({ font: 'Anton', size: 44, lh: 1.08, color: 'theme', x: 208, w: 176 }, L)),
+        T('{신랑영문}\n& {신부영문}', 226, Object.assign({ font: 'Caveat', size: 32, lh: 1.1, x: 208, w: 176 }, L)),
+        SH('rect', 210, 320, 40, 2),
+        T('{날짜숫자}\n{요일}\n{영문시간}', 340, Object.assign({ font: 'Cormorant Garamond', size: 19, lh: 1.5, ls: 1, x: 208, w: 176 }, L)),
+        T('{예식장}\n{홀}', 452, Object.assign({ size: 14, lh: 1.7, x: 208, w: 176 }, L)),
+        T('신랑 {신랑}  ·  신부 {신부}', 688, { size: 16 }),
+        T('두 사람의 첫 장면에 초대합니다', 722, { size: 13, ls: 1 }),
+      ] };
+      if (p === 'twocut') return { h: 760, els: [
+        T('우리 결혼합니다', 58, { size: 14, ls: 6 }),
+        T('{신랑영문} & {신부영문}', 88, { font: 'Cormorant Garamond', size: 30, ls: 1, color: 'theme', x: 10, w: 370 }),
+        IMG(24, 160, 166, 330, { mask: 'arch' }),
+        IMG(200, 160, 166, 330, { mask: 'arch' }),
+        T('신랑\n{신랑}', 512, { x: 24, w: 166, size: 17, lh: 1.6 }),
+        T('신부\n{신부}', 512, { x: 200, w: 166, size: 17, lh: 1.6 }),
+        S('heart', 184, 536, 22, 20),
+        S('flourish', 120, 600, 150, 25),
+        T('{날짜} {요일} {시간}', 646, { size: 15 }),
+        T('{예식장} {홀}', 676, { size: 14 }),
+      ] };
+      if (p === 'circle') return { h: 760, pattern: 'wash', els: [
+        T('SAVE THE DATE', 62, { font: 'Cormorant Garamond', size: 14, ls: 6, color: 'theme' }),
+        SH('ellipse', 35, 108, 320, 320, { fill: 'paper', border: 1, borderColor: 'theme' }),
+        IMG(49, 122, 292, 292, { mask: 'oval' }),
+        S('sparkle', 318, 112, 32, 32),
+        S('sparkle', 36, 392, 22, 22),
+        T('{신랑영문} & {신부영문}', 456, { font: 'Yeseva One', size: 29, color: 'theme', lh: 1.25, x: 10, w: 370 }),
+        T('{영문날짜}', 522, { font: 'Cormorant Garamond', size: 19, ls: 2 }),
+        T('{요일} {시간}', 554, { size: 14 }),
+        SH('rect', 175, 598, 40, 1),
+        T('{예식장} {홀}', 618, { size: 14 }),
+        T('신랑 {신랑}  ·  신부 {신부}', 668, { size: 15 }),
+      ] };
+      if (p === 'ticket') return { h: 780, bg: '#1e1e1e', els: [
+        SH('rect', 24, 34, 342, 712, { fill: 'paper', radius: 14 }),
+        IMG(40, 50, 310, 330, { radius: 6 }),
+        T('ADMIT TWO', 392, { font: 'Anton', size: 56, color: 'theme', ls: 2, lh: 1.1, x: 40, w: 310 }),
+        T('· · · · · · · · · · · · · · · · · · · · · · · · · · · ·', 472, { font: 'Noto Sans KR', size: 12, x: 40, w: 310, color: '#8a8378' }),
+        SH('ellipse', 12, 469, 24, 24, { fill: '#1e1e1e' }),
+        SH('ellipse', 354, 469, 24, 24, { fill: '#1e1e1e' }),
+        T('DATE', 506, Object.assign({ size: 10, ls: 3, color: '#8a8378', x: 46, w: 140 }, L)),
+        T('{날짜숫자}', 522, Object.assign({ font: 'Bodoni Moda', size: 21, x: 46, w: 160 }, L)),
+        T('TIME', 506, Object.assign({ size: 10, ls: 3, color: '#8a8378', x: 216, w: 130 }, L)),
+        T('{영문시간}', 522, Object.assign({ font: 'Bodoni Moda', size: 21, x: 216, w: 130 }, L)),
+        T('VENUE', 572, Object.assign({ size: 10, ls: 3, color: '#8a8378', x: 46, w: 140 }, L)),
+        T('{예식장} {홀}', 589, Object.assign({ size: 15, weight: 700, x: 46, w: 300 }, L)),
+        T('STARRING', 632, Object.assign({ size: 10, ls: 3, color: '#8a8378', x: 46, w: 140 }, L)),
+        T('{신랑영문} & {신부영문}', 648, Object.assign({ font: 'Bodoni Moda', size: 22, x: 46, w: 300 }, L)),
+        T('NO. {날짜숫자}  ·  {신랑} ♥ {신부}', 708, { size: 10, ls: 3, color: '#8a8378', x: 40, w: 310 }),
+      ] };
+      if (p === 'times') return { h: 790, els: [
+        SH('rect', 24, 38, 342, 2),
+        T('The Wedding Times', 46, { font: 'Gloock', size: 35, lh: 1.3, x: 6, w: 378 }),
+        SH('rect', 24, 100, 342, 1),
+        T('VOL. 1  ·  {영문날짜}  ·  SPECIAL EDITION', 107, { font: 'Cormorant Garamond', size: 11, ls: 2, x: 10, w: 370 }),
+        SH('rect', 24, 131, 342, 2),
+        T('{신랑영문} & {신부영문}\nARE GETTING MARRIED', 148, { font: 'Abril Fatface', size: 23, lh: 1.3, x: 10, w: 370 }),
+        IMG(24, 226, 342, 300, { fx: 'halftone' }),
+        T('“서로의 가장 좋은 소식이 되기로 했습니다”', 544, { size: 15, weight: 700 }),
+        SH('rect', 24, 584, 342, 1),
+        T('WHEN', 600, Object.assign({ font: 'Cormorant Garamond', size: 12, ls: 4, x: 24, w: 160 }, L)),
+        T('{날짜} {요일}\n{시간}', 620, Object.assign({ size: 14, lh: 1.7, x: 24, w: 160 }, L)),
+        SH('rect', 194, 600, 1, 76),
+        T('WHERE', 600, Object.assign({ font: 'Cormorant Garamond', size: 12, ls: 4, x: 208, w: 158 }, L)),
+        T('{예식장}\n{홀}', 620, Object.assign({ size: 14, lh: 1.7, x: 208, w: 158 }, L)),
+        SH('rect', 24, 694, 342, 2),
+        T('신랑 {신랑}  ·  신부 {신부}', 712, { size: 15 }),
+      ] };
+      if (p === 'minimal') return { h: 760, els: [
+        T('{신랑영문}', 72, Object.assign({ font: 'Cormorant Garamond', size: 15, ls: 6, x: 34, w: 160 }, L)),
+        T('{신부영문}', 72, { font: 'Cormorant Garamond', size: 15, ls: 6, align: 'right', x: 196, w: 160 }),
+        IMG(75, 146, 240, 320),
+        T('{날짜숫자}', 496, { font: 'Cormorant Garamond', size: 30, ls: 4 }),
+        T('{요일} {시간}', 546, { size: 13, ls: 2 }),
+        T('{예식장} {홀}', 572, { size: 13, ls: 1 }),
+        SH('rect', 194, 620, 1, 46, { fill: '#222222' }),
+        T('{신랑}  그리고  {신부}', 690, { size: 15, ls: 2 }),
+      ] };
+      if (p === 'midnight') return { h: 780, tone: 'dark', els: [
+        S('sparkle', 44, 150, 22, 22, { color: GOLD }),
+        S('sparkle', 322, 176, 30, 30, { color: GOLD }),
+        S('sparkle', 338, 560, 18, 18, { color: GOLD }),
+        T('TOGETHER WITH THEIR FAMILIES', 58, { font: 'Cormorant Garamond', size: 12, ls: 4, color: GOLD }),
+        T('{신랑영문} & {신부영문}', 86, { font: 'Pinyon Script', size: 44, color: GOLD, lh: 1.25, x: 10, w: 370 }),
+        IMG(72, 196, 246, 336, { mask: 'arch' }),
+        S('arch', 54, 176, 282, 374, { color: GOLD }),
+        T('{날짜숫자}  ·  {영문시간}', 584, { font: 'Cormorant Garamond', size: 19, ls: 3 }),
+        T('{예식장} {홀}', 622, { size: 13, ls: 1 }),
+        SH('rect', 175, 668, 40, 1, { fill: GOLD }),
+        T('{신랑}  ·  {신부}', 690, { size: 16, ls: 1 }),
+      ] };
       return { h: 720, pattern: 'stripe', texture: 'velvet', els: [
         IMG(95, 170, 200, 262, { mask: 'oval', border: 6, borderColor: '#ffffff', shadow: true }),
         S('satinbow', 128, 78, 134, 160, { shadow: true }),
@@ -275,6 +613,7 @@
   function makeBlock(kind, preset) {
     const b = BLOCKS[kind].make(preset || (D && D.preset) || 'cherry');
     b.id = uid();
+    b.kind = kind; // 디자인을 바꿀 때 어느 블록인지 알아보는 데 씁니다
     b.name = BLOCKS[kind].name;
     if (preset && TWEAKS[preset]) Object.assign(b, TWEAKS[preset][kind]);
     return b;
@@ -563,7 +902,7 @@
     if (kind === 'text') { closePop(); addEl({ type: 'text', text: '문구를 입력하세요', w: 260, size: 16, align: 'center' }); }
     else if (kind === 'image') { closePop(); pickImage((im) => addEl(Object.assign({ type: 'image', src: im.src }, fitSize(im, 220, 300)))); }
     else if (kind === 'sticker') openPop(btn, (p) => {
-      [['real', '실물 소재 (원래 색 그대로)'], ['doodle', '두들 (원래 색 그대로)'], ['lace', '레이스 (색 변경 가능)'], ['ink', '손그림 (색 변경 가능)'], [undefined, '기본 (색 변경 가능)']].forEach(([grp, title]) => {
+      [['art', '질감 그림 (글자 그림 · 망점 · 십자수)'], ['real', '실물 소재 (원래 색 그대로)'], ['doodle', '두들 (원래 색 그대로)'], ['lace', '레이스 (색 변경 가능)'], ['ink', '손그림 (색 변경 가능)'], [undefined, '기본 (색 변경 가능)']].forEach(([grp, title]) => {
         const g = h('div', { class: 'stk' });
         Object.keys(STICKERS).filter((k) => STICKERS[k].g === grp).forEach((k) => {
           const b = h('button', { title: STICKERS[k].name, onclick: () => { closePop(); addEl(Object.assign({ type: 'sticker', kind: k, color: 'theme' }, stickerSize(k))); } });
@@ -890,6 +1229,7 @@
           F('행간', inp(e, 'lh', { type: 'number', min: 0.8, max: 4, step: 0.05, def: 1.7 }))),
         F('글자 바탕색', colr(e, 'bg', { none: '없음', def: '#ffffff' })),
         F('글자 그림자', pick(e, 'tshadow', [['', '없음'], ['offset', '겹 그림자 (복고풍 인쇄 느낌)'], ['soft', '부드러운 그림자']])),
+        chk(e, 'italic', '기울임 (영문 세리프 글꼴에 어울립니다)'),
         F('그림자 색', colr(e, 'tshadowColor', { none: '기본 (검정)', def: '#1a1a1a' })));
     } else if (e.type === 'image') {
       put(h('div', { class: 'row' }, chip(e.src ? '사진 바꾸기' : '사진 넣기', () => replaceImage(e), 'on'),
@@ -903,7 +1243,9 @@
         chk(e, 'shadow', '그림자'),
         F('가장자리 흐리게', pick(e, 'fade', [['', '없음'], ['bottom', '아래로 스며들기'], ['top', '위로 스며들기'], ['both', '위아래 모두']])));
     } else if (e.type === 'sticker') {
-      put(F('모양', pick(e, 'kind', Object.keys(STICKERS).map((k) => [k, STICKERS[k].name]), { rerender: true })), F('색', colr(e, 'color', { def: '#b3262e' })), chk(e, 'shadow', '그림자'));
+      const metal = [['silveropen', 'goldopen'], ['silverlocket', 'goldlocket']].find((m) => m.includes(e.kind));
+      if (metal) put(F('로켓 틀', h('div', { class: 'row' }, metal.map((k, i) => chip(i ? '금색' : '은색', () => { e.kind = k; commit(); }, e.kind === k ? 'on' : '')))));
+      put(F('모양', pick(e, 'kind', Object.keys(STICKERS).map((k) => [k, STICKERS[k].name]), { rerender: true })), F('색', colr(e, 'color', { def: '#b3262e' })), chk(e, 'shadow', '그림자'), chk(e, 'emboss', '돋을새김 (종이를 눌러 찍은 느낌, 색을 배경색과 같게)'));
     } else if (e.type === 'emoji') {
       put(F('이모지', inp(e, 'char', { ph: '💐' })));
     } else if (e.type === 'shape') {
@@ -1002,7 +1344,10 @@
       b.style.background = c;
       sw.append(b);
     });
-    put(sec('테마 색'), sw, F('직접 고르기', colr(st, 'theme', { theme: false, def: '#b3262e' })),
+    put(sec('디자인'),
+      h('p', { class: 'hint', text: `지금 디자인: ${(PRESETS[D.preset] || {}).name || '직접 꾸밈'}. 쓴 글과 사진은 그대로 두고 다른 디자인으로 바꿀 수 있습니다.` }),
+      h('div', { class: 'row' }, chip('디자인 바꾸기', openThemes)),
+      sec('테마 색'), sw, F('직접 고르기', colr(st, 'theme', { theme: false, def: '#b3262e' })),
       h('p', { class: 'hint', text: '"테마색"으로 지정한 글자·스티커·버튼·무늬가 한꺼번에 바뀝니다.' }),
       sec('바탕'), F('배경색', colr(st, 'bg', { theme: false, def: '#fffaf7' })), F('질감 (종이·천의 결)', pick(st, 'texture', TEXTURES)), F('기본 글자색', colr(st, 'ink', { theme: false, def: '#3b3331' })),
       sec('글자'), F('기본 글꼴', pick(st, 'font', FONTS.slice(1), { def: 'Gowun Batang', keepEmpty: true })),
@@ -1127,10 +1472,146 @@
     return out ? out[0].toUpperCase() + out.slice(1) : '';
   }
 
+  /* ---------- 디자인 고르기 · 바꾸기 ---------- */
+  // 고르는 창에서 빈 사진 자리를 채워 보여 주는 예시 사진 (청첩장에는 들어가지 않습니다). 출처는 README에 적어 두었습니다.
+  const SAMPLE_PHOTOS = [1, 2].map((n) => `images/stickers/samples/sample-${n}.jpg`);
+
+  // 사진이 들어갈 자리: 블록 순서대로, 한 블록 안에서는 큰 자리부터
+  function photoSlots(d) {
+    const out = [];
+    d.blocks.forEach((b, bi) => (b.els || []).forEach((e) => { if (e.type === 'image') out.push({ e, bi }); }));
+    return out.sort((a, b) => a.bi - b.bi || b.e.w * b.e.h - a.e.w * a.e.h).map((o) => o.e);
+  }
+  const books = (d) => d.blocks.flatMap((b) => (b.els || []).filter((e) => e.type === 'widget' && e.kind === 'photobook'));
+  const keepPhoto = (o) => { const q = { src: o.src }; if (o.turn) q.turn = o.turn; if (o.flip) q.flip = o.flip; return q; };
+  // 지금 청첩장에 넣어 둔 사진들
+  function usedPhotos(d) {
+    if (!d) return [];
+    const out = photoSlots(d).filter((e) => e.src).map(keepPhoto);
+    books(d).forEach((w) => (w.photos || []).forEach((q) => q.src && out.push(keepPhoto(q))));
+    return out;
+  }
+  // 빈 사진 자리를 photos로 채웁니다. cycle이면 모자랄 때 처음부터 다시 돌려 씁니다(미리 보기용).
+  function fillPhotos(d, photos, cycle) {
+    if (!photos.length) return d;
+    let i = 0;
+    photoSlots(d).forEach((e) => { if (!e.src && (cycle || i < photos.length)) Object.assign(e, photos[i++ % photos.length]); });
+    const rest = cycle ? photos : photos.slice(i);
+    books(d).forEach((w) => { if (!(w.photos || []).length && rest.length) w.photos = rest.map((q) => Object.assign({}, q)); });
+    return d;
+  }
+  function kindsOf(d) {
+    const ks = d.blocks.map((b) => b.kind || Object.keys(BLOCKS).find((k) => k !== 'blank' && BLOCKS[k].name === b.name) || '');
+    if (!ks.includes('intro') && ks.length && !ks[0]) ks[0] = 'intro'; // 이름을 바꾼 첫 블록은 인트로로 봅니다
+    return ks;
+  }
+  // 글과 블록 구성은 그대로 두고 디자인만 바꿉니다: 색·글꼴·질감, 인트로, 블록 바탕
+  function restyle(old, key) {
+    const d = JSON.parse(JSON.stringify(old)), p = PRESETS[key];
+    const was = TWEAKS[old.preset] || {}, now = TWEAKS[key] || {}, ks = kindsOf(d);
+    d.preset = key;
+    d.style = Object.assign(d.style || {}, { theme: p.theme, bg: p.bg, ink: p.ink, font: p.font, texture: p.texture });
+    const intro = makeBlock('intro', key), ii = ks.indexOf('intro');
+    d.blocks.forEach((b, i) => {
+      if (i === ii || !ks[i]) return;
+      const o = was[ks[i]] || {};
+      for (const q in o) if (String(b[q]) === String(o[q])) delete b[q]; // 이전 디자인이 깔아 둔 바탕만 걷어냅니다
+      Object.assign(b, now[ks[i]]);
+      b.kind = ks[i];
+    });
+    if (ii < 0) d.blocks.unshift(intro);
+    else {
+      fillPhotos({ blocks: [intro] }, usedPhotos({ blocks: [d.blocks[ii]] }), false);
+      intro.id = d.blocks[ii].id;
+      d.blocks[ii] = intro;
+    }
+    return d;
+  }
+  // 블록 구성까지 새 디자인대로 다시 만듭니다. 넣어 둔 사진은 새 자리에 옮겨 줍니다.
+  const rebuild = (info, key, photos) => fillPhotos(makeDesign(info, key), photos, false);
+
+  // 디자인 목록 + 고른 디자인의 전체 미리 보기. o: { info, photos(), key, build(key) }
+  function designPicker(o) {
+    let key = o.key;
+    const grid = h('div', { class: 'presets' }), big = h('div', { class: 'pvbig' }), name = h('b');
+    const sample = () => Object.assign({}, o.info, { groomEn: o.info.groomEn || o.info.groomKo, brideEn: o.info.brideEn || o.info.brideKo });
+    const pool = () => { const u = o.photos(); return u.length ? u : SAMPLE_PHOTOS.map((src) => ({ src })); };
+    const page = (d, blocks) => {
+      const n = h('div', { class: 'inv-page' });
+      INV.applyStyle(n, d);
+      blocks.forEach((b) => n.append(INV.blockNode(b, d, { editor: true })));
+      return n;
+    };
+    function drawBig() {
+      const d = fillPhotos(JSON.parse(JSON.stringify(o.build(key, sample()))), pool(), true);
+      big.innerHTML = '';
+      big.append(page(d, d.blocks));
+      big.scrollTop = 0;
+      name.textContent = PRESETS[key].name;
+    }
+    function drawGrid() {
+      grid.innerHTML = '';
+      Object.keys(PRESETS).filter((k) => !PRESETS[k].hidden).forEach((k) => {
+        const d = fillPhotos(makeDesign(sample(), k), pool(), true);
+        grid.append(h('button', { type: 'button', 'data-k': k, class: 'preset' + (k === key ? ' on' : ''), onclick: () => {
+          key = k;
+          grid.querySelectorAll('.preset').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+          drawBig();
+        } }, h('div', { class: 'pv' }, page(d, [d.blocks[0]])), h('span', { text: PRESETS[k].name })));
+      });
+    }
+    drawGrid(); drawBig();
+    return {
+      node: h('div', { class: 'dp' }, h('div', { class: 'dpl' }, grid), h('div', { class: 'dpr' }, big, h('div', { class: 'dpn' }, name, h('small', { text: '전체 미리 보기 · 스크롤해 보세요' })))),
+      key: () => key,
+      refresh: () => { drawGrid(); drawBig(); },
+    };
+  }
+
+  function openThemes() {
+    if (!D) return;
+    closePop();
+    let keep = true;
+    const photos = usedPhotos(D);
+    const pk = designPicker({ info: D.info, photos: () => photos, key: PRESETS[D.preset] ? D.preset : 'emboss',
+      build: (k) => (keep ? restyle(D, k) : rebuild(D.info, k, photos)) });
+    const mode = (v, title, desc) => {
+      const r = h('input', { type: 'radio', name: 'dpmode', checked: v === keep });
+      r.addEventListener('change', () => { keep = v; pk.refresh(); });
+      return h('label', { class: 'dpm' }, r, h('span', {}, h('b', { text: title }), h('small', { text: desc })));
+    };
+    const close = () => { wizard.hidden = true; };
+    const box = h('div', { class: 'wz wide' },
+      h('h2', { text: '디자인 바꾸기' }),
+      h('p', { class: 'd', text: photos.length ? '넣어 둔 사진으로 미리 보여 드립니다. 마음에 드는 디자인을 골라 보세요.' : '예시 사진으로 미리 보여 드립니다. 바꾼 뒤 사진 자리를 눌러 내 사진을 넣으면 됩니다.' }),
+      pk.node,
+      h('div', { class: 'dpmodes' },
+        mode(true, '내 글과 블록은 그대로', '색·글꼴·첫 화면·블록 바탕만 바뀝니다. 첫 화면의 사진은 새 자리로 옮겨집니다.'),
+        mode(false, '전부 새 디자인대로', '블록 구성까지 새로 만듭니다. 직접 쓴 글과 배치는 지워지고 사진만 옮겨집니다.')),
+      h('div', { class: 'nav' },
+        h('button', { class: 'tb', text: '취소', onclick: close }),
+        h('button', { class: 'tb primary', text: '이 디자인으로 바꾸기', onclick: () => {
+          const k = pk.key();
+          D = keep ? restyle(D, k) : rebuild(D.info, k, photos);
+          close();
+          sel = { b: D.blocks[0].id, e: null };
+          tab = 'edit';
+          commit();
+          stage.scrollTop = 0;
+          INV.toast(`"${PRESETS[k].name}" 디자인으로 바꿨습니다. 실행취소(⌘Z)로 되돌릴 수 있습니다`);
+        } })));
+    wizard.onkeydown = (ev) => { if (ev.key === 'Escape') close(); };
+    wizard.innerHTML = '';
+    wizard.append(box);
+    wizard.hidden = false;
+  }
+  $('#themes').addEventListener('click', openThemes);
+
   /* ---------- 시작 단계 (이름 → 예식 → 디자인) ---------- */
   function openWizard(prev) {
     const info = Object.assign({ groomKo: '', groomEn: '', brideKo: '', brideEn: '', date: '', venueName: '', venueHall: '', address: '' }, prev || {});
-    let step = 1, preset = 'cherry';
+    let step = 1, picker = null;
+    let photos = usedPhotos(D); // 다시 할 때는 넣어 둔 사진을 새 디자인으로 옮깁니다
     // 영문 이름은 직접 고치기 전까지 한글 이름을 따라 자동으로 채웁니다
     const autoEn = { groomEn: !info.groomEn, brideEn: !info.brideEn };
     const fields = {};
@@ -1158,7 +1639,7 @@
       return [lab].concat(extra);
     }
     function draw(err) {
-      const box = h('div', { class: 'wz' }, h('div', { class: 'step', text: `${step} / 3` }));
+      const box = h('div', { class: 'wz' + (step === 3 ? ' wide' : '') }, h('div', { class: 'step', text: `${step} / 3` }));
       if (step === 1) box.append(
         h('h2', { text: '두 분의 이름을 알려 주세요' }),
         h('p', { class: 'd', text: '한글 이름을 쓰면 영문 이름이 자동으로 채워집니다. 원하는 표기로 고쳐도 됩니다.' }),
@@ -1172,18 +1653,13 @@
         wf('층 · 홀', 'venueHall'),
         wf('주소', 'address'));
       else {
-        const grid = h('div', { class: 'presets' });
-        const sample = Object.assign({}, info, { groomEn: info.groomEn || info.groomKo, brideEn: info.brideEn || info.brideKo });
-        Object.keys(PRESETS).forEach((k) => {
-          const d = makeDesign(sample, k);
-          const page = h('div', { class: 'inv-page' });
-          INV.applyStyle(page, d);
-          page.append(INV.blockNode(d.blocks[0], d, { editor: true }));
-          grid.append(h('button', { type: 'button', class: 'preset' + (k === preset ? ' on' : ''), onclick: () => { preset = k; draw(); } },
-            h('div', { class: 'pv' }, page), h('span', { text: PRESETS[k].name })));
-        });
+        picker = designPicker({ info, photos: () => photos, key: picker ? picker.key() : (D && PRESETS[D.preset] && !PRESETS[D.preset].hidden ? D.preset : 'emboss'), build: (k, inf) => makeDesign(inf, k) });
         box.append(h('h2', { text: '시작할 디자인을 골라 주세요' }),
-          h('p', { class: 'd', text: D ? '시작하면 지금 꾸민 내용이 새 디자인으로 바뀝니다. 실행취소(⌘Z)로 되돌릴 수 있습니다.' : '고른 뒤에도 색·글꼴·배치를 모두 바꿀 수 있습니다.' }), grid);
+          h('p', { class: 'd', text: D ? '시작하면 지금 꾸민 내용이 새 디자인으로 바뀝니다(사진은 옮겨집니다). 실행취소(⌘Z)로 되돌릴 수 있습니다.' : '사진만 넣으면 완성되도록 만들어 둔 디자인입니다. 고른 뒤에도 색·글꼴·배치를 모두 바꿀 수 있습니다.' }),
+          h('div', { class: 'row' },
+            chip(photos.length ? '다른 사진으로 미리 보기' : '내 사진으로 미리 보기', () => pickImages((ims) => { photos = ims.map((im) => ({ src: im.src })); draw(); })),
+            photos.length ? h('span', { class: 'hint', text: `사진 ${photos.length}장을 넣어 보여 드립니다. 시작하면 그대로 들어갑니다.` }) : null),
+          picker.node);
       }
       box.append(h('div', { class: 'err', text: err || '' }),
         h('div', { class: 'nav' },
@@ -1208,7 +1684,7 @@
       info.uploadUrl = info.uploadUrl || '';
       if (info.unlockAfterMinutes == null) info.unlockAfterMinutes = 0;
       const had = !!D; // 꾸미던 것이 있으면 기록을 남겨 실행취소로 되돌릴 수 있게 합니다
-      D = makeDesign(info, preset);
+      D = rebuild(info, picker.key(), photos);
       wizard.hidden = true;
       sel = { b: D.blocks[0].id, e: null };
       tab = 'edit';
