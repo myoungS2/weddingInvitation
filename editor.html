@@ -7,7 +7,7 @@
 <title>청첩장 편집기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&family=Caveat:wght@400;700&family=Gochi+Hand&family=Abril+Fatface&family=Gloock&family=Rozha+One&family=Yeseva+One&family=Anton&family=Bodoni+Moda:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&family=Jua&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Mono:wght@400;500&family=DM+Serif+Display:ital@0;1&family=Instrument+Serif:ital@0;1&family=Kaushan+Script&family=Mrs+Saint+Delafield&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&family=Caveat:wght@400;700&family=Gochi+Hand&family=Abril+Fatface&family=Gloock&family=Rozha+One&family=Yeseva+One&family=Anton&family=Bodoni+Moda:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&family=Jua&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/render.css">
 <style>
@@ -197,13 +197,30 @@ input,select,textarea{font:inherit;color:inherit;}
 .wz .nav{display:flex;justify-content:space-between;margin-top:18px;}
 .wz .tb{padding:9px 18px;font-size:14px;}
 .wz .err{color:var(--bad);font-size:12px;min-height:18px;margin-top:6px;}
-.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
-.preset{border:2px solid var(--line);border-radius:12px;padding:6px 6px 8px;background:#fff;text-align:center;min-width:0;}
-.preset.on{border-color:var(--ui);}
-.preset .pv{height:206px;width:129px;margin:0 auto;overflow:hidden;border-radius:7px;pointer-events:none;}
-.preset .pv .inv-page{zoom:.33;margin:0;}
+.wz.wide{max-width:1000px;}
+.wz .row .hint{margin:0;align-self:center;}
+/* 디자인 고르기: 왼쪽 목록, 오른쪽에 고른 디자인 전체 */
+.dp{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:18px;align-items:start;}
+.dpl{min-width:0;}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:8px;max-height:min(560px,58vh);overflow:auto;padding:2px;align-content:start;}
+.preset{border:2px solid var(--line);border-radius:12px;padding:6px 4px 8px;background:#fff;text-align:center;min-width:0;}
+.preset:hover{border-color:#F4A0B0;}
+.preset.on{border-color:var(--ui);box-shadow:0 0 0 3px var(--ui-soft);}
+.preset .pv{height:234px;width:117px;margin:0 auto;overflow:hidden;border-radius:7px;pointer-events:none;}
+.preset .pv .inv-page{zoom:.3;margin:0;}
 .preset span{display:block;margin-top:7px;font-weight:500;}
-@media (max-width:560px){.presets{grid-template-columns:1fr 1fr;}}
+.pvbig{width:262px;height:min(560px,58vh);overflow:auto;border:1px solid var(--line2);border-radius:16px;background:var(--bg2);}
+.pvbig .inv-page{zoom:.667;margin:0;pointer-events:none;}
+.dpn{margin-top:8px;text-align:center;}
+.dpn b{display:block;font-size:14px;}
+.dpn small{color:var(--mute);font-size:11.5px;}
+.dpmodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;}
+.dpm{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;cursor:pointer;}
+.dpm:has(input:checked){border-color:var(--ui);background:var(--ui-mist);}
+.dpm input{margin-top:3px;accent-color:var(--ui);}
+.dpm b{display:block;font-weight:600;}
+.dpm small{display:block;color:var(--mute);font-size:12px;line-height:1.5;margin-top:2px;}
+@media (max-width:760px){.dp{grid-template-columns:1fr;}.dpr{display:none;}.dpmodes{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -217,6 +234,7 @@ input,select,textarea{font:inherit;color:inherit;}
     <button class="tb" data-add="widget">＋ 기능</button>
   </div>
   <span class="sp"></span>
+  <button class="tb" id="themes" title="쓴 글과 사진은 그대로 두고 다른 디자인으로 바꿉니다">디자인 바꾸기</button>
   <div class="grp">
     <button class="tb" id="undo" title="실행취소 (⌘Z)">↶</button>
     <button class="tb" id="redo" title="다시 실행 (⇧⌘Z)">↷</button>
