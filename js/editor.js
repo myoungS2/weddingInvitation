@@ -1614,6 +1614,21 @@
     let photos = usedPhotos(D); // 다시 할 때는 넣어 둔 사진을 새 디자인으로 옮깁니다
     // 영문 이름은 직접 고치기 전까지 한글 이름을 따라 자동으로 채웁니다
     const autoEn = { groomEn: !info.groomEn, brideEn: !info.brideEn };
+    if (info.groomKo && autoEn.groomEn) info.groomEn = romanizeName(info.groomKo);
+    if (info.brideKo && autoEn.brideEn) info.brideEn = romanizeName(info.brideKo);
+    // 예식 일시는 날짜와 시간을 따로 받습니다 (연동 서비스가 날짜만 알고 있으면 시간은 비워 둡니다)
+    const when = { day: String(info.date || '').slice(0, 10), time: String(info.date || '').slice(11, 16) };
+    if (!when.time) info.date = '';
+    const fromPlan = !!prev && !D; // 아직 만든 것이 없는데 채워진 값이 있으면 연동 서비스에서 온 것
+    function whenField() {
+      const mk = (type, key) => {
+        const i = h('input', { type });
+        i.value = when[key];
+        i.addEventListener('input', () => { when[key] = i.value; info.date = when.day && when.time ? when.day + 'T' + when.time : ''; });
+        return i;
+      };
+      return h('div', { class: 'g2' }, F('예식 날짜', mk('date', 'day')), F('예식 시간', mk('time', 'time')));
+    }
     const fields = {};
     const wf = (label, key, o) => {
       o = o || {};
@@ -1642,13 +1657,13 @@
       const box = h('div', { class: 'wz' + (step === 3 ? ' wide' : '') }, h('div', { class: 'step', text: `${step} / 3` }));
       if (step === 1) box.append(
         h('h2', { text: '두 분의 이름을 알려 주세요' }),
-        h('p', { class: 'd', text: '한글 이름을 쓰면 영문 이름이 자동으로 채워집니다. 원하는 표기로 고쳐도 됩니다.' }),
+        h('p', { class: 'd', text: (fromPlan && info.groomKo ? '결혼 준비 장부에 적어 둔 이름을 채워 두었습니다. ' : '') + '한글 이름을 쓰면 영문 이름이 자동으로 채워집니다. 원하는 표기로 고쳐도 됩니다.' }),
         h('div', { class: 'g2' }, wf('신랑 이름 (한글)', 'groomKo', { en: 'groomEn', autofocus: true }), wf('신랑 이름 (영문)', 'groomEn')),
         h('div', { class: 'g2' }, wf('신부 이름 (한글)', 'brideKo', { en: 'brideEn' }), wf('신부 이름 (영문)', 'brideEn')));
       else if (step === 2) box.append(
         h('h2', { text: '예식은 언제, 어디서 하나요' }),
-        h('p', { class: 'd', text: '예식장 이름으로 검색해 고르면 주소가 함께 채워집니다. 층·홀은 직접 적어 주세요.' }),
-        wf('예식 일시', 'date', { type: 'datetime-local' }),
+        h('p', { class: 'd', text: (fromPlan && when.day ? '결혼 준비 장부에 적어 둔 내용을 채워 두었습니다. ' + (when.time ? '주소를' : '시간과 주소를') + ' 더해 주세요. ' : '') + '예식장 이름으로 검색해 고르면 주소가 함께 채워집니다. 층·홀은 직접 적어 주세요.' }),
+        whenField(),
         ...venueField(),
         wf('층 · 홀', 'venueHall'),
         wf('주소', 'address'));
@@ -1674,7 +1689,7 @@
     }
     function next() {
       if (step === 1 && !(info.groomKo && info.brideKo)) return draw('두 분의 한글 이름을 입력해 주세요.');
-      if (step === 2 && !info.date) return draw('예식 일시를 입력해 주세요.');
+      if (step === 2 && !info.date) return draw('예식 날짜와 시간을 입력해 주세요.');
       if (step < 3) { step++; return draw(); }
       info.mapQuery = info.mapQuery || '';
       info.accounts = info.accounts || [
@@ -1747,7 +1762,12 @@
       D = draft.design; dirty = true;
       INV.toast('저장하지 않은 편집 내용을 이어서 불러왔습니다');
     } else if (saved && Array.isArray(saved.blocks)) D = saved;
-    if (!D) return openWizard();
+    if (!D) {
+      // 다른 서비스에 얹혀 있으면 거기 적어 둔 이름·예식일·예식장을 미리 채웁니다
+      let known = null;
+      try { known = INV.backend.defaults ? await INV.backend.defaults() : null; } catch (e) { /* 없으면 빈 칸으로 */ }
+      return openWizard(known && Object.keys(known).length ? known : undefined);
+    }
     D.info = D.info || {}; D.style = D.style || {};
     hist = [JSON.stringify(D)]; hi = 0;
     sel = { b: D.blocks[0] && D.blocks[0].id, e: null };
